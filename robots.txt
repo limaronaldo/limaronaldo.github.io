@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://limaronaldo.github.io/sitemap.xml

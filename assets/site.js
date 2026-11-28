@@ -1,0 +1,53 @@
+(() => {
+  'use strict';
+  const menu = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('primary-navigation');
+  if (menu && nav) {
+    const mobile = window.matchMedia('(max-width: 760px)');
+    function setMenu(open) {
+      menu.setAttribute('aria-expanded', String(open));
+      nav.hidden = mobile.matches && !open;
+    }
+    function adapt() {
+      menu.hidden = !mobile.matches;
+      setMenu(!mobile.matches);
+    }
+    menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mobile.matches && menu.getAttribute('aria-expanded') === 'true') {
+        setMenu(false); menu.focus();
+      }
+    });
+    mobile.addEventListener('change', adapt);
+    adapt();
+  }
+  for (const form of document.querySelectorAll('[data-filter]')) {
+    const select = form.querySelector('select');
+    const target = document.getElementById(form.dataset.filter);
+    const status = form.querySelector('[role="status"]');
+    const search = form.querySelector('input[type="search"]');
+    const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (!select || !target || !status) continue;
+    const entries = new Map([...target.querySelectorAll('[data-category]')].map(card => [card, normalize(card.innerText)]));
+    const cards = [...target.querySelectorAll('[data-category]')];
+    function update() {
+      const choice = select.value;
+      const terms = normalize(search?.value || '').trim().split(/\s+/).filter(Boolean);
+      let count = 0;
+      for (const card of cards) {
+        const visible = (choice === 'all' || card.dataset.category === choice) && terms.every(term => entries.get(card).includes(term));
+        card.hidden = !visible;
+        if (visible) count++;
+      }
+      status.textContent = `${count} ${form.dataset.results}`;
+    }
+    select.addEventListener('change', update);
+    search?.addEventListener('input', update);
+    form.hidden = false;
+    update();
+  }
+  for (const button of document.querySelectorAll('[data-print]')) {
+    button.hidden = false;
+    button.addEventListener('click', () => window.print());
+  }
+})();
