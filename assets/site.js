@@ -39,7 +39,8 @@
         card.hidden = !visible;
         if (visible) count++;
       }
-      status.textContent = `${count} ${form.dataset.results}`;
+      const label = count === 1 ? form.dataset.results.replace(/s$/, '') : form.dataset.results;
+      status.textContent = `${count} ${label}`;
     }
     select.addEventListener('change', update);
     search?.addEventListener('input', update);

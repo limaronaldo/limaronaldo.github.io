@@ -261,7 +261,7 @@ h1,.hero h1,.page-head h1{font-weight:250;letter-spacing:-.035em;line-height:1.0
   .project-hero-grid .project-art{aspect-ratio:1.9}
   .case-index{gap:5px 18px;margin-bottom:24px}
   .case-index a{min-height:42px;font-size:13px}
-  .filterbar input{flex:1;width:100%}
+  .filterbar input{flex:1 0 100%;width:100%;max-width:100%}
   .filterbar [role=status]{margin-left:0}
   .next-project{flex-wrap:wrap}
 }
