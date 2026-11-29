@@ -28,11 +28,16 @@
     const search = form.querySelector('input[type="search"]');
     const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     if (!select || !target || !status) continue;
+    if (search) search.autocomplete = 'on';
     const entries = new Map([...target.querySelectorAll('[data-category]')].map(card => [card, normalize(card.innerText)]));
     const cards = [...target.querySelectorAll('[data-category]')];
+    let lastChoice = select.value;
+    let lastSearch = search?.value || '';
     function update() {
       const choice = select.value;
       const terms = normalize(search?.value || '').trim().split(/\s+/).filter(Boolean);
+      lastChoice = choice;
+      lastSearch = search?.value || '';
       let count = 0;
       for (const card of cards) {
         const visible = (choice === 'all' || card.dataset.category === choice) && terms.every(term => entries.get(card).includes(term));
@@ -44,6 +49,19 @@
     }
     select.addEventListener('change', update);
     search?.addEventListener('input', update);
+    window.addEventListener('pagehide', () => {
+      const state = history.state || {};
+      const filters = state.portfolioFilters || {};
+      history.replaceState({ ...state, portfolioFilters: { ...filters, [form.dataset.filter]: { choice: lastChoice, search: lastSearch } } }, '');
+    });
+    window.addEventListener('pageshow', () => {
+      const saved = history.state?.portfolioFilters?.[form.dataset.filter];
+      if (saved) {
+        select.value = saved.choice;
+        if (search) search.value = saved.search;
+      }
+      update();
+    });
     form.hidden = false;
     update();
   }
