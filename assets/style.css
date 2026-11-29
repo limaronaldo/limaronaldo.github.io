@@ -299,3 +299,30 @@ h1,.hero h1,.page-head h1{font-weight:250;letter-spacing:-.035em;line-height:1.0
   .showcase-1 .project-art,.showcase-2 .project-art{aspect-ratio:1.85}
   .universal-ai{align-items:flex-start;flex-direction:column;gap:8px;margin-top:27px}
 }
+
+/* Editorial contrast: original portfolio treatment, with a lighter projects section. */
+@media screen {
+  :root { --warm-accent: #c9ad86; }
+  .edition-hero .name-period { color: var(--warm-accent); }
+  .edition-meta { color: #c2b09b; }
+  .edition-hero h1 { font-weight: 450; letter-spacing: -.055em; }
+  .edition-hero .hero-statement { font-weight: 400; }
+  .edition-hero .btn { border-radius: 999px; padding-inline: 24px; min-height: 52px; }
+  .edition-hero .btn.primary { background: #f9f8f6; border-color: #f9f8f6; }
+  .edition-hero .btn:not(.primary) { border-color: #8b8175; }
+  .proof.career-strip .mono { color: var(--warm-accent); }
+  .work-section { --ink: #171717; --muted: #4e4b47; --line: #d6d1ca; --accent: #171717; background: #f5f3ef; color: #171717; padding-block: 82px; }
+  .work-section .kicker, .work-section .mono { color: #625448; }
+  .work-section .kicker:before { background: #806b55; }
+  .work-section .section-head h2 { font-weight: 450; text-wrap: balance; }
+  .work-section .text-link, .work-section .showcase-copy h3 a { color: #171717; }
+  .work-section .showcase-copy p, .work-section .universal-ai p { color: #4e4b47; }
+  .work-section .showcase-item, .work-section .universal-ai { border-color: #bfb8ae; }
+  .work-section .project-art { color: #dedede; }
+  .work-section a:focus-visible { outline-color: #171717; }
+}
+@media screen and (max-width: 760px) {
+  .edition-hero .signature { display: none; }
+  .edition-hero .hero-grid { min-height: 0; }
+  .work-section { padding-block: 56px; }
+}
