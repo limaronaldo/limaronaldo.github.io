@@ -1,0 +1,44 @@
+{
+  "title": "Engram, Local Memory for AI Agents | Ronaldo Lima",
+  "description": "Ronaldo Lima fixed conflict detection in aiconnai/engram. See how the SQLite query ranks memories by shared tags while keeping workspaces separate.",
+  "type": "WebPage",
+  "about": {
+    "@type": "Thing",
+    "name": "Engram",
+    "url": "https://github.com/aiconnai/engram"
+  },
+  "citation": [
+    "https://github.com/aiconnai/engram/pull/282",
+    "https://github.com/aiconnai/engram/pull/283"
+  ],
+  "relatedLink": [
+    "https://limaronaldo.github.io/en/writing/engram-sqlite/"
+  ]
+}
+---
+<main id="main" tabindex="-1">
+<section class="page-head project-head"><div class="wrap"><div class="crumb"><a href="../">Projects</a> / Engram</div><div class="project-hero-grid"><div><div class="kicker">01 / AI & context</div>
+<h1>Engram</h1>
+<p class="sub">Engram (aiconnai/engram) combines Rust, SQLite, hybrid search and a knowledge graph to retrieve context across AI agent sessions. In <a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">pull request #282</a>, I fixed how Engram detects conflicts between memories.</p>
+<div class="tags"><span class="tag">Rust</span><span class="tag">SQLite</span><span class="tag">MCP</span><span class="tag">Retrieval</span></div></div>
+<div class="project-art art-engram" aria-hidden="true"><span class="art-index">RL / ENGRAM</span><svg viewBox="0 0 480 296" fill="none" stroke="currentColor" focusable="false" aria-hidden="true"><path d="M75.00,96.00 L190.00,96.00" stroke-opacity="0.55" stroke-width="1"/><path d="M75.00,96.00 L190.00,148.00" stroke-opacity="0.55" stroke-width="1"/><path d="M75.00,148.00 L190.00,96.00" stroke-opacity="0.55" stroke-width="1"/><path d="M75.00,148.00 L190.00,148.00" stroke-opacity="0.55" stroke-width="1"/><path d="M75.00,148.00 L190.00,200.00" stroke-opacity="0.55" stroke-width="1"/><path d="M75.00,200.00 L190.00,148.00" stroke-opacity="0.55" stroke-width="1"/><path d="M75.00,200.00 L190.00,200.00" stroke-opacity="0.55" stroke-width="1"/><path d="M190.00,96.00 L310.00,148.00" stroke-opacity="0.55" stroke-width="1"/><path d="M190.00,148.00 L310.00,148.00" stroke-opacity="0.55" stroke-width="1"/><path d="M190.00,200.00 L310.00,148.00" stroke-opacity="0.55" stroke-width="1"/><path d="M310.00,148.00 L405.00,148.00" stroke-opacity="0.55" stroke-width="1"/><circle cx="75" cy="96" r="11" fill="#141414" stroke-width="1.3"/><circle cx="75" cy="96" r="3" fill="currentColor" stroke="none"/><circle cx="75" cy="148" r="11" fill="#141414" stroke-width="1.3"/><circle cx="75" cy="148" r="3" fill="currentColor" stroke="none"/><circle cx="75" cy="200" r="11" fill="#141414" stroke-width="1.3"/><circle cx="75" cy="200" r="3" fill="currentColor" stroke="none"/><circle cx="190" cy="96" r="11" fill="#141414" stroke-width="1.3"/><circle cx="190" cy="96" r="3" fill="currentColor" stroke="none"/><circle cx="190" cy="148" r="11" fill="#141414" stroke-width="1.3"/><circle cx="190" cy="148" r="3" fill="currentColor" stroke="none"/><circle cx="190" cy="200" r="11" fill="#141414" stroke-width="1.3"/><circle cx="190" cy="200" r="3" fill="currentColor" stroke="none"/><circle cx="310" cy="148" r="20" fill="#141414" stroke-width="1.3"/><circle cx="310" cy="148" r="3" fill="currentColor" stroke="none"/><circle cx="405" cy="148" r="11" fill="#141414" stroke-width="1.3"/><circle cx="405" cy="148" r="3" fill="currentColor" stroke="none"/><text x="75" y="246" font-size="10" text-anchor="middle" fill="currentColor" stroke="none" font-family="monospace">CONTEXT</text><text x="190" y="246" font-size="10" text-anchor="middle" fill="currentColor" stroke="none" font-family="monospace">RETRIEVAL</text><text x="310" y="246" font-size="10" text-anchor="middle" fill="currentColor" stroke="none" font-family="monospace">FUSION</text><text x="405" y="246" font-size="10" text-anchor="middle" fill="currentColor" stroke="none" font-family="monospace">MEMORY</text></svg><span class="art-cross">+</span></div></div></div></section><div class="wrap content">
+<nav class="case-index" aria-label="On this page"><a href="#problem">The problem</a><a href="#decision">Decision &amp; implementation</a><a href="#verification">Evidence</a><a href="#limits">Limits &amp; trade-offs</a></nav><div class="detail-grid"><div>
+<section class="block" id="problem"><div class="mono">01 / TECHNICAL STUDY</div>
+<h2>The problem</h2>
+<p>Two workspaces, <code>alpha</code> and <code>beta</code>, contain memories with identical text and tags. When checking for conflicts in <code>alpha</code>, which records should the system compare?</p></section>
+<section class="block" id="decision"><div class="mono">02 / TECHNICAL STUDY</div>
+<h2>Decision &amp; implementation</h2>
+<p>On schema version 49, the query failed because it tried to read a missing <code>tags</code> column from <code>memories</code>. Its filter also allowed a shared tag to override the workspace boundary. I changed the query to select only current, unexpired and unarchived memories from the same workspace. Shared tags in <code>memory_tags</code> now determine ranking.</p></section>
+<section class="block" id="verification"><div class="mono">03 / TECHNICAL STUDY</div>
+<h2>Evidence</h2>
+<p>The regression test expects exactly one conflict in <code>alpha</code> and leaves the memory in <code>beta</code> intact. <a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">Pull request #282</a> reports that all eight context quality tests passed. To repeat the suite at revision <code>1c8dd20</code>, run <code>cargo test --locked --lib intelligence::<wbr>context_quality</code> from the repository root.</p></section>
+<section class="block" id="limits"><div class="mono">04 / TECHNICAL STUDY</div>
+<h2>Limits &amp; trade-offs</h2>
+<p>The tests cover query behavior. Performance and adoption were outside the scope of the study. The README listed version 0.24.0. Pull request #283 prepared a 0.24.1 release candidate. This study did not verify its publication.</p></section></div>
+<aside class="aside">
+<h2>Technical brief</h2><dl><dt>Role</dt><dd>Contributor with merged PRs</dd><dt>License</dt><dd>MIT</dd><dt>Reference version</dt><dd>v0.24.0 (README)</dd></dl>
+<div class="tags"><span class="tag">Rust</span><span class="tag">SQLite</span><span class="tag">MCP</span><span class="tag">Retrieval</span></div>
+<h2>Public sources</h2>
+<div class="links"><a href="https://github.com/aiconnai/engram" rel="noopener noreferrer">Repository</a><a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">PR #282</a><a href="https://github.com/aiconnai/engram/pull/283" rel="noopener noreferrer">PR #283</a><a href="https://github.com/aiconnai/engram/blob/main/README.md" rel="noopener noreferrer">README</a><a href="https://github.com/aiconnai/engram/blob/main/LICENSE" rel="noopener noreferrer">License</a></div>
+<h2>Technical article</h2>
+<div class="links"><a href="../../writing/engram-sqlite/">How Engram isolates memories ↗</a></div></aside></div><div class="next-project"><div><div class="mono">NEXT PROJECT</div><a href="../agentshield/">AgentShield ↗</a></div><a class="btn" href="../">All projects <span aria-hidden="true">→</span></a></div></div></main>

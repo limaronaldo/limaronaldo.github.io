@@ -1,0 +1,33 @@
+{
+  "title": "Laboratório de IA e software | Ronaldo Lima",
+  "description": "Experimentos de Ronaldo Lima com inferência no Apple Silicon e serialização de Unicode em TOML. Veja o ambiente, os testes relatados e os limites de cada proposta.",
+  "type": "CollectionPage",
+  "citation": [
+    "https://github.com/GeWu-Lab/Gestalt/pull/3",
+    "https://github.com/GeWu-Lab/Gestalt/pull/4",
+    "https://github.com/davidondrej/cloudroom/pull/12"
+  ],
+  "relatedLink": [
+    "https://limaronaldo.github.io/pt/writing/gestalt-apple-silicon/"
+  ]
+}
+---
+<main id="main" tabindex="-1">
+<section class="page-head"><div class="wrap"><div class="kicker">Portfólio profissional</div>
+<h1>Laboratório</h1>
+<p class="sub">Registro de experimentos e verificações públicas, com condições e limites; não um ranking de benchmarks.</p></div></section><div class="wrap content row-list">
+<article id="gestalt-mps" class="row-item" data-category="merged"><div><div class="mono">Contribuição externa</div>
+<h2>Gestalt · MMU sampling</h2><span class="status merged">Integrado</span></div><div>
+<p>O PR #3 relata seis falhas de regressão em MPS na versão anterior e a aprovação dos sete casos em CPU e MPS após a correção. No teste de inferência, o Gestalt gerou uma resposta em um Apple M5 Pro com PyTorch 2.10.0, sem recorrer à CPU.</p>
+<div class="links"><a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">PR #3</a><a href="../writing/gestalt-apple-silicon/">Amostragem do Gestalt no Apple Silicon ↗</a></div>
+<p class="limit">Merge em 23/11/2026, 06:24 UTC (9ab8bcd). Resultados relatados no PR, não reexecutados nesta auditoria. Sem teste em CUDA, benchmark ou evidência de produção.</p></div></article>
+<article id="gestalt-install" class="row-item" data-category="open"><div><div class="mono">Contribuição externa</div>
+<h2>Gestalt · Inference installation</h2><span class="status open">Submetido · aberto</span></div><div>
+<p>Propôs dependências separadas de inferência, ambiente Python 3.11 e CLI hf download. Relata instalação limpa no macOS ARM64 e reload de checkpoint pequeno em CPU.</p>
+<div class="links"><a href="https://github.com/GeWu-Lab/Gestalt/pull/4" rel="noopener noreferrer">PR #4</a></div>
+<p class="limit">PR aberto na data da consulta. Não aceito upstream; sem treinamento ou CUDA testados.</p></div></article>
+<article id="cloudroom" class="row-item" data-category="closed"><div><div class="mono">Contribuição externa</div>
+<h2>Cloudroom · Unicode/TOML</h2><span class="status closed">Fechado sem merge</span></div><div>
+<p>Submeteu correção de serialização de caracteres fora do BMP no config.toml do Codex e teste de round-trip.</p>
+<div class="links"><a href="https://github.com/davidondrej/cloudroom/pull/12" rel="noopener noreferrer">PR #12</a></div>
+<p class="limit">Fechado sem merge. Não apresentado como correção aceita.</p></div></article></div></main>

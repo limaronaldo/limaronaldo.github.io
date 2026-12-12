@@ -1,0 +1,33 @@
+{
+  "title": "AI and Software Engineering Lab | Ronaldo Lima",
+  "description": "Ronaldo Lima’s experiments with inference on Apple Silicon and Unicode serialization in TOML, including test environments, results and limitations.",
+  "type": "CollectionPage",
+  "citation": [
+    "https://github.com/GeWu-Lab/Gestalt/pull/3",
+    "https://github.com/GeWu-Lab/Gestalt/pull/4",
+    "https://github.com/davidondrej/cloudroom/pull/12"
+  ],
+  "relatedLink": [
+    "https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/"
+  ]
+}
+---
+<main id="main" tabindex="-1">
+<section class="page-head"><div class="wrap"><div class="kicker">Professional portfolio</div>
+<h1>Lab</h1>
+<p class="sub">Public experiment and verification records, with conditions and limits; not a benchmark ranking.</p></div></section><div class="wrap content row-list">
+<article id="gestalt-mps" class="row-item" data-category="merged"><div><div class="mono">External contribution</div>
+<h2>Gestalt · MMU sampling</h2><span class="status merged">Merged</span></div><div>
+<p>Pull request #3 reports six MPS failures on the original code. All seven CPU and MPS regression cases passed after the fix. In the inference test, Gestalt generated a response on an Apple M5 Pro with PyTorch 2.10.0 and no CPU fallback.</p>
+<div class="links"><a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">PR #3</a><a href="../writing/gestalt-apple-silicon/">Gestalt sampling on Apple Silicon ↗</a></div>
+<p class="limit">Merged Nov 23, 2026, 06:24 UTC (9ab8bcd). Results reported by the PR, not rerun for this audit. No CUDA hardware test, benchmark, or production claim.</p></div></article>
+<article id="gestalt-install" class="row-item" data-category="open"><div><div class="mono">External contribution</div>
+<h2>Gestalt · Inference installation</h2><span class="status open">Submitted · open</span></div><div>
+<p>Proposed separate inference dependencies, a Python 3.11 environment and the hf download CLI. Reports a clean macOS ARM64 install and tiny CPU checkpoint reload.</p>
+<div class="links"><a href="https://github.com/GeWu-Lab/Gestalt/pull/4" rel="noopener noreferrer">PR #4</a></div>
+<p class="limit">Open at the time of review. Not merged upstream; no training or CUDA verification.</p></div></article>
+<article id="cloudroom" class="row-item" data-category="closed"><div><div class="mono">External contribution</div>
+<h2>Cloudroom · Unicode/TOML</h2><span class="status closed">Closed without merge</span></div><div>
+<p>Submitted a fix for non-BMP character serialization in Codex config.toml and a round-trip regression test.</p>
+<div class="links"><a href="https://github.com/davidondrej/cloudroom/pull/12" rel="noopener noreferrer">PR #12</a></div>
+<p class="limit">Closed without merge. Not presented as an accepted fix.</p></div></article></div></main>

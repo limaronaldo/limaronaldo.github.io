@@ -1,0 +1,81 @@
+{
+  "title": "Workspace isolation in Engram with SQLite | Ronaldo Lima",
+  "description": "Ronaldo Lima walks through an Engram fix that keeps SQLite conflict checks within one workspace and ranks eligible memories by shared tags.",
+  "type": "WebPage",
+  "article": {
+    "headline": "Which memories belong in an Engram search?",
+    "articleSection": "Agent memory",
+    "datePublished": "2026-12-12",
+    "about": {
+      "@type": "Thing",
+      "name": "Engram",
+      "url": "https://github.com/aiconnai/engram"
+    },
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "Engram · PR #282",
+        "url": "https://github.com/aiconnai/engram/pull/282"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Query in conflicts.rs",
+        "url": "https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Rust regression test",
+        "url": "https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "SQLite · SELECT",
+        "url": "https://www.sqlite.org/lang_select.html"
+      }
+    ]
+  },
+  "lead": "Three memories share the same text and tag. One belongs to another workspace. When I ran the conflict check in Engram, I expected exactly one pair."
+}
+---
+<main id="main" tabindex="-1">
+<article class="essay">
+{{intro}}
+<div class="wrap essay-grid">
+<nav aria-label="On this page" class="essay-outline"><div class="kicker">On this page</div><ol><li><a href="#s1">The first clue was a missing column</a></li><li><a href="#s2">A three-record regression test</a></li><li><a href="#s3">Where tags affect the result</a></li><li><a href="#s4">Reproducing the check</a></li><li><a href="#sources">Sources and code</a></li></ol></nav>
+<div class="essay-copy">
+<section id="s1">
+<h2>The first clue was a missing column</h2>
+<p>The first clue in <a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">aiconnai/engram pull request #282</a> was a SQLite error, <code>no such column: tags</code>. The conflict detector expected a list of tags on the memory row. By schema version 49, a separate table called <code>memory_tags</code> held the associations.</p>
+<p>Fixing the reference would still leave a question about the filter. The old condition gave a memory two ways to qualify. It could belong to the same workspace or share a tag with the source. Either was sufficient.</p>
+<p>That distinction matters when two teams use the same word for different systems. A tag like <code>network</code> describes the subject. The workspace determines which records the detector is allowed to compare.</p></section>
+<section id="s2">
+<h2>A three-record regression test</h2>
+<p>In the <a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs" rel="noopener noreferrer">regression test</a>, all three memories describe the same service port configuration. The repeated text is deliberate. Content similarity cannot help the detector distinguish the teams. The lookup starts with memory A.</p>
+<figure><figcaption>Simplified test data</figcaption>
+<table><thead><tr><th scope="col">Memory</th><th scope="col">Workspace</th><th scope="col">Tag</th></tr></thead><tbody>
+<tr><th scope="row">A · source</th><td>alpha</td><td>network</td></tr>
+<tr><th scope="row">B</th><td>alpha</td><td>network</td></tr>
+<tr><th scope="row">C</th><td>beta</td><td>network</td></tr></tbody></table>
+<details><summary>What if matching a tag were enough?</summary>
+<p>Both B and C would qualify if the old rule were applied to the normalized data. This is a thought experiment. On schema 49, the original query failed before returning any rows.</p></details>
+<details open><summary>Which memory does the corrected query select?</summary>
+<p>A is the source, so the detector excludes it. C belongs to another workspace. Only B can form the expected pair with A.</p></details></figure></section>
+<section id="s3">
+<h2>Where tags affect the result</h2>
+<p>In <a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs" rel="noopener noreferrer">the change I submitted</a>, I made workspace membership mandatory in <code>WHERE</code>. I also excluded the source and any records that had ended, expired or been archived. A shared tag now contributes to <code>ORDER BY</code>, with the most recent update breaking ties.</p>
+<p><a href="https://www.sqlite.org/lang_select.html" rel="noopener noreferrer">SQLite orders eligible rows</a> before applying the limit. This query takes up to 100 candidates. In a busy workspace a matching tag can still affect which rows make the first 100. It cannot bring C back into the set.</p>
+<p>The test checks two other behaviors. Repeating the scan should return the same conflict ID while the pair is unresolved. And an internal scan should leave the memory’s access count alone. Otherwise, the detector itself would manufacture a signal of usage.</p></section>
+<section id="s4">
+<h2>Reproducing the check</h2>
+<p>From the Engram repository root at revision <code>1c8dd20</code>, run the following command. The pull request reports eight passing tests in this suite.</p>
+<pre><code>cargo test --locked --lib intelligence::context_quality</code></pre>
+<p>When I review retrieval code, I start with a small example like this. I pick the closest match that must stay out of the results and write down why it is out of bounds. That record often reveals the rule that needs to run before relevance scoring.</p></section>
+<section id="sources">
+<h2>Sources and code</h2>
+<ul><li><a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">Engram · PR #282</a></li><li><a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs" rel="noopener noreferrer">Query in conflicts.rs</a></li><li><a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs" rel="noopener noreferrer">Rust regression test</a></li><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener noreferrer">SQLite · SELECT</a></li></ul>
+<p class="small">Test results are those reported by the original project.</p>
+<a class="text-link" href="../../projects/engram/">View case study · Engram <span aria-hidden="true">↗</span></a></section>
+{{bio}}
+</div></div></article>
+<nav class="wrap essay-more" aria-label="More articles"><div class="kicker">More articles</div>
+<ul><li><a href="../gestalt-apple-silicon/">How I fixed Gestalt sampling on Apple Silicon</a></li><li><a href="../roo/">ROO and the payment that stayed pending</a></li></ul></nav></main>

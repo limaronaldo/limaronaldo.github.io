@@ -29,8 +29,10 @@
     const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     if (!select || !target || !status) continue;
     if (search) search.autocomplete = 'on';
-    const entries = new Map([...target.querySelectorAll('[data-category]')].map(card => [card, normalize(card.innerText)]));
-    const cards = [...target.querySelectorAll('[data-category]')];
+    const cards = [...target.querySelectorAll('[data-category]')].map(card => {
+      const text = normalize(card.innerText);
+      return { card, text, words: new Set(text.match(/[\p{L}\p{N}]+/gu)) };
+    });
     let lastChoice = select.value;
     let lastSearch = search?.value || '';
     function update() {
@@ -39,8 +41,10 @@
       lastChoice = choice;
       lastSearch = search?.value || '';
       let count = 0;
-      for (const card of cards) {
-        const visible = (choice === 'all' || card.dataset.category === choice) && terms.every(term => entries.get(card).includes(term));
+      for (const { card, text, words } of cards) {
+        // Short acronyms must be standalone words (e.g. ROO vs Cloudroom).
+        const visible = (choice === 'all' || card.dataset.category === choice)
+          && terms.every(term => /^[a-z]{2,3}$/.test(term) ? words.has(term) : text.includes(term));
         card.hidden = !visible;
         if (visible) count++;
       }

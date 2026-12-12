@@ -1,7 +1,9 @@
-<!doctype html><html lang="en">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestalt sampling on Apple Silicon with PyTorch | Ronaldo Lima</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestalt sampling on Apple Silicon with PyTorch | Ronaldo Lima</title>
 <meta name="description" content="Ronaldo Lima explains the Gestalt fix for PyTorch MPS, covering FP32 confidence scores, Gumbel sampling in log space and regression tests.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#080808">
@@ -19,11 +21,27 @@
 <meta property="og:image" content="https://limaronaldo.github.io/assets/social-en.png">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../assets/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#webpage","url":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/","name":"How I fixed Gestalt sampling on Apple Silicon","description":"Ronaldo Lima explains the Gestalt fix for PyTorch MPS, covering FP32 confidence scores, Gumbel sampling in log space and regression tests.","inLanguage":"en","isPartOf":{"@id":"https://limaronaldo.github.io/en/writing/#webpage"},"mainEntity":{"@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#article"}},{"@type":"Article","@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#article","mainEntityOfPage":{"@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#webpage"},"url":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/","headline":"How I fixed Gestalt sampling on Apple Silicon","description":"Ronaldo Lima explains the Gestalt fix for PyTorch MPS, covering FP32 confidence scores, Gumbel sampling in log space and regression tests.","articleSection":"Multimodal inference","datePublished":"2026-12-12","inLanguage":"en","author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"},"about":{"@type":"Thing","name":"Gestalt","url":"https://github.com/GeWu-Lab/Gestalt"},"citation":[{"@type":"CreativeWork","name":"Gestalt · PR #3","url":"https://github.com/GeWu-Lab/Gestalt/pull/3"},{"@type":"CreativeWork","name":"Sampling implementation","url":"https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py"},{"@type":"CreativeWork","name":"Tests with fixed draws","url":"https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py"}]},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","url":"https://limaronaldo.github.io/en/about/","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"jobTitle":"Head of Technology","worksFor":{"@type":"Organization","@id":"https://www.ibvi.ai/#organization","name":"Instituto Brasileiro de Valores Imobiliários","alternateName":"IBVI","url":"https://www.ibvi.ai/"}}]}</script>
 <script defer src="../../../assets/site.js"></script>
-<link rel="stylesheet" href="../../../assets/writing.css"></head>
-<body><a class="skip" href="#main">Skip to content</a><header><div class="wrap nav"><a class="brand" href="../../" aria-label="Ronaldo Lima: home"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a><button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button><nav id="primary-navigation" class="navlinks" aria-label="Main navigation"><a href="../../about/">About</a><a href="../../projects/">Projects</a><a href="../../open-source/">Open source</a><a href="../../research/">Research</a><a href="../../writing/" aria-current="true">Articles</a><a href="../../contact/">Contact</a></nav><nav class="language" aria-label="Language"><span aria-current="true">EN</span><a href="../../../pt/writing/gestalt-apple-silicon/" lang="pt-BR" hreflang="pt-BR" aria-label="Ler em português">PT</a></nav></div></header>
-<main id="main" tabindex="-1"><article class="essay">
+<link rel="stylesheet" href="../../../assets/writing.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#webpage","url":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/","description":"Ronaldo Lima explains the Gestalt fix for PyTorch MPS, covering FP32 confidence scores, Gumbel sampling in log space and regression tests.","inLanguage":"en","name":"How I fixed Gestalt sampling on Apple Silicon","isPartOf":{"@id":"https://limaronaldo.github.io/en/writing/#webpage"},"mainEntity":{"@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#article"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/en/about/","jobTitle":"Head of Technology","worksFor":{"@type":"Organization","@id":"https://www.ibvi.ai/#organization","name":"Instituto Brasileiro de Valores Imobiliários","alternateName":"IBVI","url":"https://www.ibvi.ai/"}},{"@type":"Article","@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#article","url":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/","description":"Ronaldo Lima explains the Gestalt fix for PyTorch MPS, covering FP32 confidence scores, Gumbel sampling in log space and regression tests.","inLanguage":"en","headline":"How I fixed Gestalt sampling on Apple Silicon","articleSection":"Multimodal inference","datePublished":"2026-12-12","about":{"@type":"Thing","name":"Gestalt","url":"https://github.com/GeWu-Lab/Gestalt"},"citation":[{"@type":"CreativeWork","name":"Gestalt · PR #3","url":"https://github.com/GeWu-Lab/Gestalt/pull/3"},{"@type":"CreativeWork","name":"Sampling implementation","url":"https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py"},{"@type":"CreativeWork","name":"Tests with fixed draws","url":"https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py"}],"mainEntityOfPage":{"@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#webpage"},"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav">
+<a class="brand" href="../../" aria-label="Ronaldo Lima: home"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a>
+<button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
+<nav id="primary-navigation" class="navlinks" aria-label="Main navigation">
+<a href="../../about/">About</a>
+<a href="../../projects/">Projects</a>
+<a href="../../open-source/">Open source</a>
+<a href="../../research/">Research</a>
+<a href="../" aria-current="true">Articles</a>
+<a href="../../contact/">Contact</a>
+</nav>
+<nav class="language" aria-label="Language"><span aria-current="true">EN</span><a href="../../../pt/writing/gestalt-apple-silicon/" lang="pt-BR" hreflang="pt-BR" aria-label="Ler em português">PT</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="essay">
 <div class="essay-intro"><div class="wrap">
 <div class="essay-path"><a href="../">Articles</a> <span aria-hidden="true">/</span> Multimodal inference</div>
 <h1>How I fixed Gestalt sampling on Apple Silicon</h1>
@@ -33,11 +51,13 @@
 <div class="wrap essay-grid">
 <nav aria-label="On this page" class="essay-outline"><div class="kicker">On this page</div><ol><li><a href="#s1">The path that still ran</a></li><li><a href="#s2">Choosing a token without a huge exponential</a></li><li><a href="#s3">What the tests compare</a></li><li><a href="#s4">What the evidence covers</a></li><li><a href="#sources">Sources and code</a></li></ol></nav>
 <div class="essay-copy">
-<section id="s1"><h2>The path that still ran</h2>
+<section id="s1">
+<h2>The path that still ran</h2>
 <p>During multimodal generation, Gestalt fills masked positions in stages. After picking a token for each position, the model has to decide which choices to keep for the next round. One strategy uses the confidence assigned to the chosen token.</p>
 <p>At zero temperature the sampler returns the input scores without adding noise. The confidence calculation still converted those scores to FP64 before applying <code>softmax</code>. Apple’s MPS backend runs these operations on the GPU and cannot represent that type.</p>
 <p>In <a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">GeWu-Lab/Gestalt pull request #3</a>, I switched the confidence calculation to FP32 on MPS. The first test checks a visible consequence of that change. After one round, the higher-confidence token should stay in the answer while the other position is masked again.</p></section>
-<section id="s2"><h2>Choosing a token without a huge exponential</h2>
+<section id="s2">
+<h2>Choosing a token without a huge exponential</h2>
 <p>Positive temperatures exposed a second conversion to FP64. The Gumbel sampler took the exponential of each raw score, or <em>logit</em>, and divided it by a random value. With a logit of 1,000, the exponential exceeds the range of FP32.</p>
 <p>The next step only needs the index of the largest value. Taking the logarithm preserves the order of positive scores. In the <a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py" rel="noopener noreferrer">MPS implementation</a>, I subtracted the logarithm of the divisor from each logit. Even the example with large logits now fits in FP32.</p>
 <figure><figcaption>A worked example using the test inputs</figcaption>
@@ -45,19 +65,44 @@
 <table><thead><tr><th scope="col">Token</th><th scope="col">Logit</th><th scope="col">Draw</th><th scope="col">Score</th></tr></thead><tbody>
 <tr><th scope="row">A</th><td>0.5</td><td>0.1</td><td>−0.334</td></tr>
 <tr><th scope="row">B</th><td>0.0</td><td>0.9</td><td>2.250</td></tr></tbody></table>
-<details open><summary>Why does B win?</summary><p>At temperature 1, the divisor is very close to <code>−ln(u)</code>. B’s draw gives it a smaller divisor. Subtracting the logarithm of that divisor more than offsets A’s initial half-point advantage.</p></details>
-<details><summary>How can I check the arithmetic?</summary><p>For the positive draws in this table, use <code>logit − ln((−ln(u))^T + 10⁻²⁰)</code>, where T is the temperature. The implementation uses <code>logaddexp</code> to retain the 10⁻²⁰ term. That term can change the winner when the divisor is tiny.</p></details></figure></section>
-<section id="s3"><h2>What the tests compare</h2>
+<details open><summary>Why does B win?</summary>
+<p>At temperature 1, the divisor is very close to <code>−ln(u)</code>. B’s draw gives it a smaller divisor. Subtracting the logarithm of that divisor more than offsets A’s initial half-point advantage.</p></details>
+<details><summary>How can I check the arithmetic?</summary>
+<p>For the positive draws in this table, use <code>logit − ln((−ln(u))^T + 10⁻²⁰)</code>, where T is the temperature. The implementation uses <code>logaddexp</code> to retain the 10⁻²⁰ term. That term can change the winner when the divisor is tiny.</p></details></figure></section>
+<section id="s3">
+<h2>What the tests compare</h2>
 <p>I fixed the random draws in the <a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py" rel="noopener noreferrer">regression tests</a> to compare the winning index on MPS against an FP64 reference. The suite also exercises two distinct draws just below 1. Rounding them to the same value can erase a difference that matters to the final choice.</p>
 <p>To repeat the tests at revision <code>9ab8bcd</code>, install the project’s inference dependencies and pytest. Run the following command at the repository root. The tests use synthetic inputs and skip MPS cases when the device is unavailable.</p>
 <pre><code>python -m pytest tests/test_mmu_sampling.py</code></pre></section>
-<section id="s4"><h2>What the evidence covers</h2>
+<section id="s4">
+<h2>What the evidence covers</h2>
 <p>The pull request reports six MPS failures on the original code and seven passing CPU and MPS cases after the fix. In a separate run with the published checkpoint on an Apple M5 Pro, the inference script returned an answer using a 16 × 16 token grid, four steps and 16 output tokens. CPU fallback was disabled.</p>
 <p>The team merged the change on November 23, 2026. The original CPU and CUDA calculations stayed in place. The evaluation did not cover CUDA hardware, speed or answer quality.</p></section>
-<section id="sources"><h2>Sources and code</h2><ul><li><a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">Gestalt · PR #3</a></li><li><a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py" rel="noopener noreferrer">Sampling implementation</a></li><li><a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py" rel="noopener noreferrer">Tests with fixed draws</a></li></ul><p class="small">Test results are those reported by the original project.</p>
+<section id="sources">
+<h2>Sources and code</h2>
+<ul><li><a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">Gestalt · PR #3</a></li><li><a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py" rel="noopener noreferrer">Sampling implementation</a></li><li><a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py" rel="noopener noreferrer">Tests with fixed draws</a></li></ul>
+<p class="small">Test results are those reported by the original project.</p>
 <a class="text-link" href="../../case-studies/#gestalt-mps">View case study · Gestalt <span aria-hidden="true">↗</span></a></section>
 <section class="essay-bio"><h2><a href="../../about/">Ronaldo Lima</a></h2><p>Ronaldo Lima is Head of Technology at <a href="https://www.ibvi.ai/" rel="noopener noreferrer">IBVI</a> in São Paulo. His public contributions are on GitHub under <a href="https://github.com/limaronaldo" rel="noopener noreferrer">@limaronaldo</a>.</p>
 <div class="links"><a href="https://www.linkedin.com/in/limaronaldo/" rel="noopener noreferrer">LinkedIn</a><a href="../../about/">Profile and contributions</a></div></section>
 </div></div></article>
-<nav class="wrap essay-more" aria-label="More articles"><div class="kicker">More articles</div><ul><li><a href="../engram-sqlite/">Which memories belong in an Engram search?</a></li><li><a href="../roo/">ROO and the payment that stayed pending</a></li></ul></nav></main>
-<footer class="foot"><div class="wrap"><div class="footgrid"><div><strong>Ronaldo Lima</strong><p class="small footer-location">São Paulo, Brazil<br><a href="https://github.com/limaronaldo" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/limaronaldo/" rel="noopener noreferrer">LinkedIn</a></p></div><nav class="footnav" aria-label="All pages"><a href="../../about/">About</a><a href="../../engineering/">Engineering</a><a href="../../projects/">Projects</a><a href="../../open-source/">Open source</a><a href="../../case-studies/">Case studies</a><a href="../../research/">Research</a><a href="../../lab/">Lab</a><a href="../">Articles</a><a href="../../stack/">Stack</a><a href="../../cv/">Career / CV</a><a href="../../contact/">Contact</a></nav></div><small>Articles by Ronaldo Lima · São Paulo, Brazil</small></div></footer></body></html>
+<nav class="wrap essay-more" aria-label="More articles"><div class="kicker">More articles</div>
+<ul><li><a href="../engram-sqlite/">Which memories belong in an Engram search?</a></li><li><a href="../roo/">ROO and the payment that stayed pending</a></li></ul></nav></main>
+<footer class="foot"><div class="wrap"><div class="footgrid">
+<div><strong>Ronaldo Lima</strong><p class="small footer-location">São Paulo, Brazil<br><a href="https://github.com/limaronaldo" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/limaronaldo/" rel="noopener noreferrer">LinkedIn</a></p></div>
+<nav class="footnav" aria-label="All pages">
+<a href="../../about/">About</a>
+<a href="../../engineering/">Engineering</a>
+<a href="../../projects/">Projects</a>
+<a href="../../open-source/">Open source</a>
+<a href="../../case-studies/">Case studies</a>
+<a href="../../research/">Research</a>
+<a href="../../lab/">Lab</a>
+<a href="../" aria-current="true">Articles</a>
+<a href="../../stack/">Stack</a>
+<a href="../../cv/">Career / CV</a>
+<a href="../../contact/">Contact</a>
+</nav></div>
+<small>Articles by Ronaldo Lima · São Paulo, Brazil</small></div></footer>
+</body>
+</html>

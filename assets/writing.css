@@ -112,6 +112,8 @@
   .essay-more ul { grid-template-columns:1fr; }
 }
 @media print {
+  :root { --ink:#111; --muted:#333; --line:#aaa; }
+  .story-row h2 span, .essay-path span, .essay-copy summary::marker, .working-notes summary::marker { color:#444; }
   .essay-grid, .story-row { display:block; }
   .essay-outline, .essay-more { display:none; }
   .essay-intro, .essay-grid { padding-block:1rem; }

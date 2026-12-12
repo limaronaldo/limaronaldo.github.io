@@ -1,0 +1,85 @@
+{
+  "title": "ROO e a recuperação de pagamentos pendentes | Ronaldo Lima",
+  "description": "Ronaldo Lima mostra como o ROO recupera um pagamento quando o provedor aprova a cobrança, mas a aplicação falha ao salvar a confirmação.",
+  "type": "WebPage",
+  "article": {
+    "headline": "ROO e o pagamento que ficou pendente",
+    "articleSection": "Arquitetura de software",
+    "datePublished": "2026-12-12",
+    "about": {
+      "@type": "Thing",
+      "name": "ROO",
+      "url": "https://github.com/limaronaldo/roo"
+    },
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "Contrato preenchido · recover_commit",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/adoption/relationship-contract.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Os oito campos do ROO",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/02-relationship-design.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Cenário de recuperação",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/DESIGN.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Alcance da proposta",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/claims-and-limits.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Autoria e processo de revisão",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/how-roo-was-made.md"
+      }
+    ]
+  },
+  "lead": "O provedor aprovou uma cobrança. A aplicação caiu antes de salvar a confirmação. Quando o serviço volta, o pedido aparece como pendente. Que informação permite terminar o trabalho com uma única cobrança?"
+}
+---
+<main id="main" tabindex="-1">
+<article class="essay">
+{{intro}}
+<div class="wrap essay-grid">
+<nav aria-label="Neste artigo" class="essay-outline"><div class="kicker">Neste artigo</div><ol><li><a href="#s1">O que sobrevive à falha</a></li><li><a href="#s2">Três momentos da mesma tentativa</a></li><li><a href="#s3">Quem pode fazer o quê?</a></li><li><a href="#s4">O teste que eu pediria em uma revisão</a></li><li><a href="#sources">Fontes e código</a></li></ol></nav>
+<div class="essay-copy">
+<section id="s1">
+<h2>O que sobrevive à falha</h2>
+<p>No exemplo que mantenho no projeto <strong>ROO</strong> (<span lang="en">Relationship &amp; Ownership Oriented design</span>), o pedido <code>O1</code> soma 250 centavos de dólar. Antes de chamar o provedor, a aplicação guarda a tentativa <code>p1</code> com o pedido, o valor, a moeda e o tipo de operação. Esses dados ficam fixos durante a recuperação.</p>
+<p>O <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/adoption/relationship-contract.md" rel="noopener noreferrer">cenário recover_commit</a> força uma falha na gravação final. O provedor já tem uma cobrança aprovada. O banco da aplicação conserva a intenção original em <code>Pending</code>. Nenhum evento de confirmação foi gravado.</p>
+<p>Essa combinação explica por que eu começo a revisão perguntando quem guarda cada fato. O pedido informa o último estado que a aplicação conseguiu salvar. Para saber o que ocorreu fora dela, preciso de uma resposta sobre a mesma tentativa no provedor.</p></section>
+<section id="s2">
+<h2>Três momentos da mesma tentativa</h2>
+<p>Num diagrama, uma seta do pedido para o pagamento ocupa pouco espaço. Para decidir como recuperar a operação, desenho a sequência do que cada participante consegue observar. Abra cada momento para ver qual ação o exemplo permite.</p>
+<figure><figcaption>Pedido O1 · tentativa p1 · US$ 2,50</figcaption>
+<details><summary>01 / A intenção foi salva</summary>
+<p>O pedido está pendente. Ainda não há confirmação local. A aplicação pode iniciar a operação com os dados fixados em <code>p1</code>. Se a chamada já tiver começado e a resposta se perder, o efeito externo será incerto.</p></details>
+<details open><summary>02 / O provedor aprovou e a gravação falhou</summary>
+<p>O simulador registra uma cobrança e o banco local registra zero eventos de confirmação. A recuperação consulta o resultado de <code>p1</code>, confere os dados originais e prepara outra tentativa de gravação local.</p></details>
+<details><summary>03 / A reconciliação terminou</summary>
+<p>A transação local grava <code>Paid</code> e o evento <code>payment:p1</code> juntos. O resultado esperado é uma cobrança e um evento. Outra execução da recuperação precisa preservar esses dois totais.</p></details></figure></section>
+<section id="s3">
+<h2>Quem pode fazer o quê?</h2>
+<p>O <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/02-relationship-design.md" rel="noopener noreferrer">contrato do ROO</a> organiza a revisão em oito campos. Neste caso, preencho quatro pares de perguntas para expor o que ainda falta decidir.</p>
+<dl><dt>Custódia e identidade</dt><dd>Onde ficam a intenção e o resultado? Como reconhecer a mesma tentativa após uma reinicialização? Reutilizar <code>p1</code> com outro valor cria um conflito de identidade.</dd>
+<dt>Coordenação e execução</dt><dd>Quem ordena as etapas e como dois processos concorrentes evitam confirmar o mesmo pedido duas vezes? A aplicação coordena a sequência e o armazenamento precisa garantir a gravação conjunta do estado e do evento.</dd>
+<dt>Autorização e acesso</dt><dd>Quem pode pedir a recuperação? Quais dados pode ler ou modificar? O exemplo básico deixa a política de permissão em aberto.</dd>
+<dt>Validade e falha</dt><dd>Até quando o provedor reconhece a chave? Se a consulta devolver “não encontrado” depois desse prazo, quanto essa resposta ainda informa sobre uma cobrança antiga?</dd></dl></section>
+<section id="s4">
+<h2>O teste que eu pediria em uma revisão</h2>
+<p>Interrompa a aplicação depois de o provedor confirmar a cobrança e antes de o banco registrar o resultado. Reinicie o processo, execute a recuperação duas vezes e conte cobranças e eventos. Se o teste verificar apenas o estado final do pedido, uma cobrança duplicada ainda poderá passar despercebida.</p>
+<p>O <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/DESIGN.md" rel="noopener noreferrer">laboratório de referência</a> usa um provedor simulado. Para levar o desenho a uma integração real, é preciso verificar as garantias de consulta, retenção e repetição do provedor escolhido. O ROO é uma <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/claims-and-limits.md" rel="noopener noreferrer">proposta de método</a> desenvolvida <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/how-roo-was-made.md" rel="noopener noreferrer">com apoio de IA</a>. A avaliação humana independente continua em aberto.</p></section>
+<section id="sources">
+<h2>Fontes e código</h2>
+<ul><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/adoption/relationship-contract.md" rel="noopener noreferrer">Contrato preenchido · recover_commit</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/02-relationship-design.md" rel="noopener noreferrer">Os oito campos do ROO</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/DESIGN.md" rel="noopener noreferrer">Cenário de recuperação</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/claims-and-limits.md" rel="noopener noreferrer">Alcance da proposta</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/how-roo-was-made.md" rel="noopener noreferrer">Autoria e processo de revisão</a></li></ul>
+<p class="small">O cenário usa dados de um simulador.</p>
+<a class="text-link" href="../../projects/roo/">Ver estudo de caso · ROO <span aria-hidden="true">↗</span></a></section>
+{{bio}}
+</div></div></article>
+<nav class="wrap essay-more" aria-label="Mais artigos"><div class="kicker">Mais artigos</div>
+<ul><li><a href="../engram-sqlite/">Quais memórias entram na busca do Engram com SQLite?</a></li><li><a href="../gestalt-apple-silicon/">Como corrigi a amostragem do Gestalt no Apple Silicon</a></li></ul></nav></main>

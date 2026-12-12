@@ -1,0 +1,76 @@
+{
+  "title": "Amostragem do Gestalt no Apple Silicon com PyTorch | Ronaldo Lima",
+  "description": "Ronaldo Lima explica a correção no Gestalt para PyTorch MPS, com cálculo de confiança em FP32, amostragem de Gumbel e testes de regressão.",
+  "type": "WebPage",
+  "article": {
+    "headline": "Como corrigi a amostragem do Gestalt no Apple Silicon",
+    "articleSection": "Inferência multimodal",
+    "datePublished": "2026-12-12",
+    "about": {
+      "@type": "Thing",
+      "name": "Gestalt",
+      "url": "https://github.com/GeWu-Lab/Gestalt"
+    },
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "Gestalt · PR #3",
+        "url": "https://github.com/GeWu-Lab/Gestalt/pull/3"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Implementação da amostragem",
+        "url": "https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Testes com valores fixos",
+        "url": "https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py"
+      }
+    ]
+  },
+  "lead": "O Gestalt podia falhar no Mac mesmo com temperatura zero. A pista estava numa segunda operação, executada depois de o modelo escolher os tokens da resposta."
+}
+---
+<main id="main" tabindex="-1">
+<article class="essay">
+{{intro}}
+<div class="wrap essay-grid">
+<nav aria-label="Neste artigo" class="essay-outline"><div class="kicker">Neste artigo</div><ol><li><a href="#s1">O caminho que continuava ativo</a></li><li><a href="#s2">Como escolher sem calcular uma exponencial enorme</a></li><li><a href="#s3">O que os testes comparam</a></li><li><a href="#s4">Onde termina a evidência</a></li><li><a href="#sources">Fontes e código</a></li></ol></nav>
+<div class="essay-copy">
+<section id="s1">
+<h2>O caminho que continuava ativo</h2>
+<p>Na geração multimodal do Gestalt, o modelo preenche posições mascaradas em etapas. Depois de escolher um token para cada posição, precisa decidir quais escolhas preservar na próxima rodada. Uma das estratégias usa a confiança atribuída ao token escolhido.</p>
+<p>Quando a temperatura fica em zero, a rotina de amostragem devolve os valores de entrada sem acrescentar ruído. Ainda assim, o cálculo de confiança convertia os valores em FP64 antes do <code>softmax</code>. O backend MPS, que executa essas operações na GPU da Apple, não consegue representar esse tipo.</p>
+<p>No <a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">PR #3 do GeWu-Lab/Gestalt</a>, passei a calcular a confiança em FP32 no MPS. O primeiro teste verifica uma consequência visível da mudança. Depois da primeira rodada, o token de maior confiança deve continuar na resposta enquanto a outra posição volta a ficar mascarada.</p></section>
+<section id="s2">
+<h2>Como escolher sem calcular uma exponencial enorme</h2>
+<p>Com temperatura positiva havia uma segunda conversão para FP64. A amostragem de Gumbel combinava a exponencial de cada pontuação, chamada de <em>logit</em>, com um divisor aleatório. Para um logit de 1.000, a exponencial ultrapassa a faixa de FP32.</p>
+<p>A etapa seguinte só precisa da posição do maior valor. Como o logaritmo é crescente, ele preserva a ordem das pontuações positivas. Na <a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py" rel="noopener noreferrer">implementação para MPS</a>, subtraí do logit o logaritmo do divisor. Assim a comparação cabe em FP32 mesmo no exemplo com logits muito grandes.</p>
+<figure><figcaption>Exemplo calculado com os valores do teste</figcaption>
+<p>Dois candidatos, temperatura 1 e sorteios fixos. A última coluna mostra a pontuação em escala logarítmica, arredondada para três casas.</p>
+<table><thead><tr><th scope="col">Token</th><th scope="col">Logit</th><th scope="col">Sorteio</th><th scope="col">Pontos</th></tr></thead><tbody>
+<tr><th scope="row">A</th><td>0,5</td><td>0,1</td><td>−0,334</td></tr>
+<tr><th scope="row">B</th><td>0,0</td><td>0,9</td><td>2,250</td></tr></tbody></table>
+<details open><summary>Por que B vence?</summary>
+<p>Com temperatura 1, o divisor fica muito próximo de <code>−ln(u)</code>. O sorteio de B produz um divisor menor. Ao subtrair o logaritmo desse divisor, B supera a vantagem inicial de meio ponto de A.</p></details>
+<details><summary>Como conferir o cálculo?</summary>
+<p>Para os sorteios positivos da tabela, use <code>logit − ln((−ln(u))^T + 10⁻²⁰)</code>, com T igual à temperatura. O código usa <code>logaddexp</code> para preservar a parcela de 10⁻²⁰. Ela pode mudar o vencedor quando o divisor fica muito pequeno.</p></details></figure></section>
+<section id="s3">
+<h2>O que os testes comparam</h2>
+<p>Fixei os sorteios dos <a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py" rel="noopener noreferrer">testes de regressão</a> para comparar o índice escolhido em MPS com uma referência em FP64. A suíte também cobre dois sorteios distintos muito próximos de 1. Se ambos forem arredondados para o mesmo valor, uma diferença importante para a escolha pode desaparecer.</p>
+<p>Para repetir os casos na revisão <code>9ab8bcd</code>, instale as dependências de inferência do projeto e o pytest. Na raiz do repositório, execute o comando abaixo. Os testes usam dados sintéticos e pulam os casos de MPS quando o dispositivo está indisponível.</p>
+<pre><code>python -m pytest tests/test_mmu_sampling.py</code></pre></section>
+<section id="s4">
+<h2>Onde termina a evidência</h2>
+<p>O PR registra seis falhas em MPS na versão anterior e sete casos aprovados em CPU e MPS com a correção. Em outra execução, com o checkpoint publicado e um Apple M5 Pro, o script de inferência gerou uma resposta com uma grade de 16 × 16 tokens, quatro etapas e 16 tokens de saída. A opção de fallback para CPU estava desativada.</p>
+<p>A equipe integrou a mudança em 23 de novembro de 2026. Os cálculos anteriores em CPU e CUDA foram preservados. A avaliação deixou de fora hardware CUDA, medições de velocidade e qualidade das respostas.</p></section>
+<section id="sources">
+<h2>Fontes e código</h2>
+<ul><li><a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">Gestalt · PR #3</a></li><li><a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/gestalt/model/modeling_gestalt.py" rel="noopener noreferrer">Implementação da amostragem</a></li><li><a href="https://github.com/GeWu-Lab/Gestalt/blob/9ab8bcd4d7d6696f1a3b20f2ac61e4ca18783e4b/tests/test_mmu_sampling.py" rel="noopener noreferrer">Testes com valores fixos</a></li></ul>
+<p class="small">Os resultados citados são os registrados no projeto original.</p>
+<a class="text-link" href="../../case-studies/#gestalt-mps">Ver estudo de caso · Gestalt <span aria-hidden="true">↗</span></a></section>
+{{bio}}
+</div></div></article>
+<nav class="wrap essay-more" aria-label="Mais artigos"><div class="kicker">Mais artigos</div>
+<ul><li><a href="../engram-sqlite/">Quais memórias entram na busca do Engram com SQLite?</a></li><li><a href="../roo/">ROO e o pagamento que ficou pendente</a></li></ul></nav></main>

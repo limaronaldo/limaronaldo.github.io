@@ -1,7 +1,9 @@
-<!doctype html><html lang="pt-BR">
+<!doctype html>
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Como o Engram isola memórias no SQLite | Ronaldo Lima</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Como o Engram isola memórias no SQLite | Ronaldo Lima</title>
 <meta name="description" content="Ronaldo Lima explica a correção no Engram que separa espaços de trabalho no SQLite e usa etiquetas para ordenar memórias elegíveis.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#080808">
@@ -19,11 +21,27 @@
 <meta property="og:image" content="https://limaronaldo.github.io/assets/social-pt.png">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../../assets/style.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#webpage","url":"https://limaronaldo.github.io/pt/writing/engram-sqlite/","name":"Quais memórias entram na busca do Engram com SQLite?","description":"Ronaldo Lima explica a correção no Engram que separa espaços de trabalho no SQLite e usa etiquetas para ordenar memórias elegíveis.","inLanguage":"pt-BR","isPartOf":{"@id":"https://limaronaldo.github.io/pt/writing/#webpage"},"mainEntity":{"@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#article"}},{"@type":"Article","@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#article","mainEntityOfPage":{"@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#webpage"},"url":"https://limaronaldo.github.io/pt/writing/engram-sqlite/","headline":"Quais memórias entram na busca do Engram com SQLite?","description":"Ronaldo Lima explica a correção no Engram que separa espaços de trabalho no SQLite e usa etiquetas para ordenar memórias elegíveis.","articleSection":"Memória de agentes","datePublished":"2026-12-12","inLanguage":"pt-BR","author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"},"about":{"@type":"Thing","name":"Engram","url":"https://github.com/aiconnai/engram"},"citation":[{"@type":"CreativeWork","name":"Engram · PR #282","url":"https://github.com/aiconnai/engram/pull/282"},{"@type":"CreativeWork","name":"Consulta em conflicts.rs","url":"https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs"},{"@type":"CreativeWork","name":"Teste de regressão em Rust","url":"https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs"},{"@type":"CreativeWork","name":"SQLite · SELECT","url":"https://www.sqlite.org/lang_select.html"}]},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","url":"https://limaronaldo.github.io/pt/about/","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"jobTitle":"Head de Tecnologia","worksFor":{"@type":"Organization","@id":"https://www.ibvi.ai/#organization","name":"Instituto Brasileiro de Valores Imobiliários","alternateName":"IBVI","url":"https://www.ibvi.ai/"}}]}</script>
 <script defer src="../../../assets/site.js"></script>
-<link rel="stylesheet" href="../../../assets/writing.css"></head>
-<body><a class="skip" href="#main">Ir para o conteúdo</a><header><div class="wrap nav"><a class="brand" href="../../" aria-label="Ronaldo Lima: início"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a><button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button><nav id="primary-navigation" class="navlinks" aria-label="Navegação principal"><a href="../../about/">Sobre</a><a href="../../projects/">Projetos</a><a href="../../open-source/">Open source</a><a href="../../research/">Pesquisa</a><a href="../../writing/" aria-current="true">Artigos</a><a href="../../contact/">Contato</a></nav><nav class="language" aria-label="Idioma"><span aria-current="true">PT</span><a href="../../../en/writing/engram-sqlite/" lang="en" hreflang="en" aria-label="Read in English">EN</a></nav></div></header>
-<main id="main" tabindex="-1"><article class="essay">
+<link rel="stylesheet" href="../../../assets/writing.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#webpage","url":"https://limaronaldo.github.io/pt/writing/engram-sqlite/","description":"Ronaldo Lima explica a correção no Engram que separa espaços de trabalho no SQLite e usa etiquetas para ordenar memórias elegíveis.","inLanguage":"pt-BR","name":"Quais memórias entram na busca do Engram com SQLite?","isPartOf":{"@id":"https://limaronaldo.github.io/pt/writing/#webpage"},"mainEntity":{"@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#article"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/pt/about/","jobTitle":"Head de Tecnologia","worksFor":{"@type":"Organization","@id":"https://www.ibvi.ai/#organization","name":"Instituto Brasileiro de Valores Imobiliários","alternateName":"IBVI","url":"https://www.ibvi.ai/"}},{"@type":"Article","@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#article","url":"https://limaronaldo.github.io/pt/writing/engram-sqlite/","description":"Ronaldo Lima explica a correção no Engram que separa espaços de trabalho no SQLite e usa etiquetas para ordenar memórias elegíveis.","inLanguage":"pt-BR","headline":"Quais memórias entram na busca do Engram com SQLite?","articleSection":"Memória de agentes","datePublished":"2026-12-12","about":{"@type":"Thing","name":"Engram","url":"https://github.com/aiconnai/engram"},"citation":[{"@type":"CreativeWork","name":"Engram · PR #282","url":"https://github.com/aiconnai/engram/pull/282"},{"@type":"CreativeWork","name":"Consulta em conflicts.rs","url":"https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs"},{"@type":"CreativeWork","name":"Teste de regressão em Rust","url":"https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs"},{"@type":"CreativeWork","name":"SQLite · SELECT","url":"https://www.sqlite.org/lang_select.html"}],"mainEntityOfPage":{"@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#webpage"},"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header><div class="wrap nav">
+<a class="brand" href="../../" aria-label="Ronaldo Lima: início"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a>
+<button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
+<nav id="primary-navigation" class="navlinks" aria-label="Navegação principal">
+<a href="../../about/">Sobre</a>
+<a href="../../projects/">Projetos</a>
+<a href="../../open-source/">Open source</a>
+<a href="../../research/">Pesquisa</a>
+<a href="../" aria-current="true">Artigos</a>
+<a href="../../contact/">Contato</a>
+</nav>
+<nav class="language" aria-label="Idioma"><span aria-current="true">PT</span><a href="../../../en/writing/engram-sqlite/" lang="en" hreflang="en" aria-label="Read in English">EN</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<article class="essay">
 <div class="essay-intro"><div class="wrap">
 <div class="essay-path"><a href="../">Artigos</a> <span aria-hidden="true">/</span> Memória de agentes</div>
 <h1>Quais memórias entram na busca do Engram com SQLite?</h1>
@@ -33,31 +51,58 @@
 <div class="wrap essay-grid">
 <nav aria-label="Neste artigo" class="essay-outline"><div class="kicker">Neste artigo</div><ol><li><a href="#s1">O erro que apareceu primeiro</a></li><li><a href="#s2">Um teste com três registros</a></li><li><a href="#s3">A etiqueta muda a ordem</a></li><li><a href="#s4">Como conferir a mudança</a></li><li><a href="#sources">Fontes e código</a></li></ol></nav>
 <div class="essay-copy">
-<section id="s1"><h2>O erro que apareceu primeiro</h2>
+<section id="s1">
+<h2>O erro que apareceu primeiro</h2>
 <p>A primeira pista no <a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">PR #282 do aiconnai/engram</a> foi uma mensagem do SQLite, <code>no such column: tags</code>. A rotina que detectava conflitos procurava uma lista de etiquetas na tabela de memórias. Na versão 49 do esquema, a associação entre memórias e etiquetas já ficava em <code>memory_tags</code>.</p>
 <p>Ler as etiquetas na tabela correta resolveria apenas a falha de execução. Ao ler a condição antiga, encontrei duas maneiras de uma memória entrar na comparação. Ela podia pertencer ao mesmo espaço de trabalho ou compartilhar uma etiqueta. Bastava satisfazer uma das condições.</p>
 <p>Esse detalhe importa quando duas equipes usam a mesma palavra para descrever sistemas diferentes. A etiqueta <code>network</code> diz algo sobre o assunto. O espaço de trabalho determina quais registros o detector pode comparar.</p></section>
-<section id="s2"><h2>Um teste com três registros</h2>
+<section id="s2">
+<h2>Um teste com três registros</h2>
 <p>No <a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs" rel="noopener noreferrer">teste de regressão</a>, os três registros descrevem a mesma configuração de porta de serviço. O texto foi repetido de propósito. Assim, a similaridade do conteúdo não ajuda a separar as equipes. A consulta parte da memória A.</p>
 <figure><figcaption>Conjunto de teste simplificado</figcaption>
 <table><thead><tr><th scope="col">Memória</th><th scope="col">Espaço</th><th scope="col">Etiqueta</th></tr></thead><tbody>
 <tr><th scope="row">A · origem</th><td>alpha</td><td>network</td></tr>
 <tr><th scope="row">B</th><td>alpha</td><td>network</td></tr>
 <tr><th scope="row">C</th><td>beta</td><td>network</td></tr></tbody></table>
-<details><summary>O que aconteceria se a etiqueta bastasse?</summary><p>B e C passariam pelo filtro, caso a expressão antiga fosse aplicada aos dados normalizados. Essa é uma simulação da lógica. A consulta antiga, executada no esquema 49, falhava antes de devolver linhas.</p></details>
-<details open><summary>O que a consulta corrigida seleciona?</summary><p>A fica de fora porque é a origem. C pertence a outro espaço. Sobra B, o único registro que pode formar o par esperado com A.</p></details></figure></section>
-<section id="s3"><h2>A etiqueta muda a ordem</h2>
+<details><summary>O que aconteceria se a etiqueta bastasse?</summary>
+<p>B e C passariam pelo filtro, caso a expressão antiga fosse aplicada aos dados normalizados. Essa é uma simulação da lógica. A consulta antiga, executada no esquema 49, falhava antes de devolver linhas.</p></details>
+<details open><summary>O que a consulta corrigida seleciona?</summary>
+<p>A fica de fora porque é a origem. C pertence a outro espaço. Sobra B, o único registro que pode formar o par esperado com A.</p></details></figure></section>
+<section id="s3">
+<h2>A etiqueta muda a ordem</h2>
 <p>Na <a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs" rel="noopener noreferrer">implementação que enviei</a>, passei a exigir o mesmo espaço em <code>WHERE</code>. Também excluí a origem e as memórias encerradas, expiradas ou arquivadas. Só então a coincidência de etiquetas entra no <code>ORDER BY</code>, seguida da data de atualização.</p>
 <p>O <a href="https://www.sqlite.org/lang_select.html" rel="noopener noreferrer">SQLite ordena as linhas elegíveis</a> antes de aplicar o limite. A consulta aceita até 100 candidatos. Por isso, quando há muitos registros, a etiqueta pode influenciar quem fica entre os 100 primeiros. Ela jamais pode trazer C de volta ao conjunto.</p>
 <p>O teste cobre mais duas situações fáceis de esquecer. Repetir a busca deve recuperar o mesmo identificador de conflito enquanto ele estiver em aberto. E uma varredura interna deve preservar o contador de acessos da memória. Caso contrário, o próprio detector fabricaria um sinal de uso.</p></section>
-<section id="s4"><h2>Como conferir a mudança</h2>
+<section id="s4">
+<h2>Como conferir a mudança</h2>
 <p>Na revisão <code>1c8dd20</code> do Engram, execute o comando abaixo na raiz do repositório. O PR registra oito testes aprovados nessa suíte.</p>
 <pre><code>cargo test --locked --lib intelligence::context_quality</code></pre>
 <p>Ao revisar uma busca de agentes, começo com um exemplo pequeno como esse. Escolho o resultado mais parecido que precisa ficar de fora e escrevo a razão da exclusão. Esse registro costuma revelar qual regra precisa ser aplicada antes de calcular relevância.</p></section>
-<section id="sources"><h2>Fontes e código</h2><ul><li><a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">Engram · PR #282</a></li><li><a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs" rel="noopener noreferrer">Consulta em conflicts.rs</a></li><li><a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs" rel="noopener noreferrer">Teste de regressão em Rust</a></li><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener noreferrer">SQLite · SELECT</a></li></ul><p class="small">Os resultados citados são os registrados no projeto original.</p>
+<section id="sources">
+<h2>Fontes e código</h2>
+<ul><li><a href="https://github.com/aiconnai/engram/pull/282" rel="noopener noreferrer">Engram · PR #282</a></li><li><a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/conflicts.rs" rel="noopener noreferrer">Consulta em conflicts.rs</a></li><li><a href="https://github.com/aiconnai/engram/blob/1c8dd209e4291c0e55c5add0935f62dea5baf18e/src/intelligence/context_quality/tests.rs" rel="noopener noreferrer">Teste de regressão em Rust</a></li><li><a href="https://www.sqlite.org/lang_select.html" rel="noopener noreferrer">SQLite · SELECT</a></li></ul>
+<p class="small">Os resultados citados são os registrados no projeto original.</p>
 <a class="text-link" href="../../projects/engram/">Ver estudo de caso · Engram <span aria-hidden="true">↗</span></a></section>
 <section class="essay-bio"><h2><a href="../../about/">Ronaldo Lima</a></h2><p>Ronaldo Lima é Head de Tecnologia no <a href="https://www.ibvi.ai/" rel="noopener noreferrer">IBVI</a>, em São Paulo. Suas contribuições públicas estão no GitHub em <a href="https://github.com/limaronaldo" rel="noopener noreferrer">@limaronaldo</a>.</p>
 <div class="links"><a href="https://www.linkedin.com/in/limaronaldo/" rel="noopener noreferrer">LinkedIn</a><a href="../../about/">Perfil e contribuições</a></div></section>
 </div></div></article>
-<nav class="wrap essay-more" aria-label="Mais artigos"><div class="kicker">Mais artigos</div><ul><li><a href="../gestalt-apple-silicon/">Como corrigi a amostragem do Gestalt no Apple Silicon</a></li><li><a href="../roo/">ROO e o pagamento que ficou pendente</a></li></ul></nav></main>
-<footer class="foot"><div class="wrap"><div class="footgrid"><div><strong>Ronaldo Lima</strong><p class="small footer-location">São Paulo, Brasil<br><a href="https://github.com/limaronaldo" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/limaronaldo/" rel="noopener noreferrer">LinkedIn</a></p></div><nav class="footnav" aria-label="Todas as páginas"><a href="../../about/">Sobre</a><a href="../../engineering/">Engenharia</a><a href="../../projects/">Projetos</a><a href="../../open-source/">Open source</a><a href="../../case-studies/">Estudos de caso</a><a href="../../research/">Pesquisa</a><a href="../../lab/">Laboratório</a><a href="../">Artigos</a><a href="../../stack/">Stack</a><a href="../../cv/">Trajetória / CV</a><a href="../../contact/">Contato</a></nav></div><small>Artigos de Ronaldo Lima · São Paulo, Brasil</small></div></footer></body></html>
+<nav class="wrap essay-more" aria-label="Mais artigos"><div class="kicker">Mais artigos</div>
+<ul><li><a href="../gestalt-apple-silicon/">Como corrigi a amostragem do Gestalt no Apple Silicon</a></li><li><a href="../roo/">ROO e o pagamento que ficou pendente</a></li></ul></nav></main>
+<footer class="foot"><div class="wrap"><div class="footgrid">
+<div><strong>Ronaldo Lima</strong><p class="small footer-location">São Paulo, Brasil<br><a href="https://github.com/limaronaldo" rel="noopener noreferrer">GitHub</a> · <a href="https://www.linkedin.com/in/limaronaldo/" rel="noopener noreferrer">LinkedIn</a></p></div>
+<nav class="footnav" aria-label="Todas as páginas">
+<a href="../../about/">Sobre</a>
+<a href="../../engineering/">Engenharia</a>
+<a href="../../projects/">Projetos</a>
+<a href="../../open-source/">Open source</a>
+<a href="../../case-studies/">Estudos de caso</a>
+<a href="../../research/">Pesquisa</a>
+<a href="../../lab/">Laboratório</a>
+<a href="../" aria-current="true">Artigos</a>
+<a href="../../stack/">Stack</a>
+<a href="../../cv/">Trajetória / CV</a>
+<a href="../../contact/">Contato</a>
+</nav></div>
+<small>Artigos de Ronaldo Lima · São Paulo, Brasil</small></div></footer>
+</body>
+</html>

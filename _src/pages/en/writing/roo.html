@@ -1,0 +1,85 @@
+{
+  "title": "Recovering pending payments with ROO | Ronaldo Lima",
+  "description": "Ronaldo Lima shows how ROO recovers a payment when the provider approves the charge but the application fails to save the confirmation.",
+  "type": "WebPage",
+  "article": {
+    "headline": "ROO and the payment that stayed pending",
+    "articleSection": "Software architecture",
+    "datePublished": "2026-12-12",
+    "about": {
+      "@type": "Thing",
+      "name": "ROO",
+      "url": "https://github.com/limaronaldo/roo"
+    },
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "Completed contract · recover_commit",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/adoption/relationship-contract.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "The eight ROO fields",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/02-relationship-design.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Payment recovery scenario",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/DESIGN.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Scope and limitations",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/claims-and-limits.md"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Authorship and review process",
+        "url": "https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/how-roo-was-made.md"
+      }
+    ]
+  },
+  "lead": "The provider approved a charge. The application crashed before it could save the confirmation. When the service restarts, the order still says pending. What information lets us finish with a single charge?"
+}
+---
+<main id="main" tabindex="-1">
+<article class="essay">
+{{intro}}
+<div class="wrap essay-grid">
+<nav aria-label="On this page" class="essay-outline"><div class="kicker">On this page</div><ol><li><a href="#s1">What survives the failure</a></li><li><a href="#s2">Three moments in one attempt</a></li><li><a href="#s3">Who can do what?</a></li><li><a href="#s4">The test I would ask for in review</a></li><li><a href="#sources">Sources and code</a></li></ol></nav>
+<div class="essay-copy">
+<section id="s1">
+<h2>What survives the failure</h2>
+<p>In the example I maintain in <strong>ROO</strong> (Relationship &amp; Ownership Oriented design), order <code>O1</code> totals 250 US cents. Before calling the provider, the application saves attempt <code>p1</code> together with the order, amount, currency and operation type. Those facts stay fixed throughout recovery.</p>
+<p>The <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/adoption/relationship-contract.md" rel="noopener noreferrer">recover_commit scenario</a> forces the final local write to fail. The provider has an approved charge. The application database retains the original intent in <code>Pending</code>. There is no local confirmation event.</p>
+<p>That combination explains why I start a review by asking who holds each fact. The order tells me the last state the application managed to save. To learn what happened outside it, I need the provider’s answer about the same attempt.</p></section>
+<section id="s2">
+<h2>Three moments in one attempt</h2>
+<p>An arrow from an order to a payment takes little space on a diagram. To decide how recovery should work, I trace what each participant can observe over time. Open each step to see which action the example permits.</p>
+<figure><figcaption>Order O1 · attempt p1 · US$2.50</figcaption>
+<details><summary>01 / The intent is on file</summary>
+<p>The order is pending. There is no local confirmation yet. The application can start the operation using the fixed facts of <code>p1</code>. If the call has already started and its reply is lost, the external outcome is uncertain.</p></details>
+<details open><summary>02 / The provider approved, then the write failed</summary>
+<p>The simulator records one charge. The local store has zero confirmation events. Recovery looks up <code>p1</code>, checks the original facts and prepares to retry local finalization.</p></details>
+<details><summary>03 / Reconciliation is complete</summary>
+<p>One local transaction commits <code>Paid</code> and the event <code>payment:p1</code> together. The expected result is one charge and one event. Another recovery pass must preserve both counts.</p></details></figure></section>
+<section id="s3">
+<h2>Who can do what?</h2>
+<p>The <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/02-relationship-design.md" rel="noopener noreferrer">ROO contract</a> organizes the review into eight fields. For this case I pair them up to expose decisions that are still open.</p>
+<dl><dt>Custody and identity</dt><dd>Where do the intent and the result live? How do we recognize the same attempt after a restart? Reusing <code>p1</code> with a different amount creates an identity conflict.</dd>
+<dt>Coordination and execution</dt><dd>Who orders the steps? How do two concurrent processes avoid confirming the same order twice? The application sequences the work and the store must commit the local state and event together.</dd>
+<dt>Authorization and access</dt><dd>Who can request recovery? Which facts can that caller read or change? The basic example leaves caller permissions open.</dd>
+<dt>Validity and failure</dt><dd>How long does the provider retain the key? After that window, what does a “not found” response tell us about an old charge?</dd></dl></section>
+<section id="s4">
+<h2>The test I would ask for in review</h2>
+<p>Stop the application just after the provider approves the charge and before the local database records the result. Restart the process, run recovery twice and count both charges and events. A test that checks only the final order status could miss a duplicate charge.</p>
+<p>The <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/DESIGN.md" rel="noopener noreferrer">reference lab</a> uses a simulated provider. A real integration requires evidence of how the chosen provider handles lookups, retention and repeated requests. ROO is a <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/claims-and-limits.md" rel="noopener noreferrer">proposed design method</a> developed <a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/how-roo-was-made.md" rel="noopener noreferrer">with AI assistance</a>. Independent human evaluation remains open.</p></section>
+<section id="sources">
+<h2>Sources and code</h2>
+<ul><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/adoption/relationship-contract.md" rel="noopener noreferrer">Completed contract · recover_commit</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/02-relationship-design.md" rel="noopener noreferrer">The eight ROO fields</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/case-studies/orders-payments/DESIGN.md" rel="noopener noreferrer">Payment recovery scenario</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/claims-and-limits.md" rel="noopener noreferrer">Scope and limitations</a></li><li><a href="https://github.com/limaronaldo/roo/blob/38683f9e6cfc975b53e458ccd600927308cd198e/docs/how-roo-was-made.md" rel="noopener noreferrer">Authorship and review process</a></li></ul>
+<p class="small">The scenario uses simulated data.</p>
+<a class="text-link" href="../../projects/roo/">View case study · ROO <span aria-hidden="true">↗</span></a></section>
+{{bio}}
+</div></div></article>
+<nav class="wrap essay-more" aria-label="More articles"><div class="kicker">More articles</div>
+<ul><li><a href="../engram-sqlite/">Which memories belong in an Engram search?</a></li><li><a href="../gestalt-apple-silicon/">How I fixed Gestalt sampling on Apple Silicon</a></li></ul></nav></main>
