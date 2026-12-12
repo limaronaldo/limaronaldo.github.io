@@ -326,3 +326,12 @@ h1,.hero h1,.page-head h1{font-weight:250;letter-spacing:-.035em;line-height:1.0
   .edition-hero .hero-grid { min-height: 0; }
   .work-section { padding-block: 56px; }
 }
+
+.portal-index { margin:1.75rem 0 0; color:var(--muted); font-size:.92rem; }
+@media screen and (min-width:761px) and (max-width:980px) {
+  .wrap.nav { width:calc(100% - 36px); gap:12px; }
+  .navlinks { gap:12px; font-size:12px; }
+  .navlinks a:last-child { padding-inline:9px; }
+  .language { padding-left:6px; }
+  .language a,.language span { padding-inline:6px; }
+}
