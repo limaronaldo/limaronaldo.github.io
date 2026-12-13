@@ -143,7 +143,8 @@ def render(route, meta, body, stories):
     header = footer = extra = ""
     if route:
         header, footer = navigation(lang, slug)
-        extra = f'<script defer src="{assets}site.js"></script>'
+        # Apply responsive navigation and filters before first paint in supporting browsers.
+        extra = f'<script defer blocking="render" src="{assets}site.js"></script>'
         if slug.split("/")[0] == "writing":
             extra += f'\n<link rel="stylesheet" href="{assets}writing.css">'
         if slug == "writing":

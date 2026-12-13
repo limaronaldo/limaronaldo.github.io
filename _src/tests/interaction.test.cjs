@@ -33,6 +33,8 @@ function load(t, route) {
   return { doc, window, mobile, search, box, select };
 }
 
+const has = (results, name) => results.some(title => title.startsWith(name));
+
 for (const lang of ['pt', 'en']) {
   test(lang + ' · contribution names, acronyms and status', t => {
     const {doc, search} = load(t, lang + '/open-source');
@@ -49,6 +51,43 @@ for (const lang of ['pt', 'en']) {
     assert.equal(search('MPS gestalt', 'merged').length, 1);
     assert.deepEqual(search('xyz-not-a-result'), []);
     assert.match(doc.querySelector('[role=status]').textContent, /^0 /);
+  });
+
+  test(lang + ' · short terms match words and prefixes, not mid-word text', t => {
+    const {search} = load(t, lang + '/open-source');
+    // Prefix of a word.
+    assert.ok(has(search('eng'), 'Engram'), 'eng finds Engram');
+    assert.ok(has(search('ENG'), 'Engram'), 'case-insensitive prefix');
+    assert.ok(has(search('Engram'), 'Engram'));
+    assert.ok(has(search('clo'), 'Cloudroom'), 'clo finds Cloudroom');
+    // Whole word acronym must not match the end of Cloudroom.
+    const roo = search('ROO');
+    assert.ok(has(roo, 'ROO'), 'ROO is found');
+    assert.ok(!has(roo, 'Cloudroom'), 'ROO does not match Cloudroom');
+    // Mid-word fragments are rejected.
+    assert.ok(!has(search('oud'), 'Cloudroom'), 'oud is inside Cloudroom');
+    assert.ok(!has(search('ngr'), 'Engram'), 'ngr is inside Engram');
+    // Longer terms still use substring matching.
+    assert.ok(has(search('loud'), 'Cloudroom'), 'long terms keep substring search');
+    // Prefix search still respects category and combined terms.
+    assert.deepEqual(search('clo', 'closed').filter(title => title.startsWith('Engram')), []);
+    const merged = search('MPS gestalt', 'merged');
+    assert.equal(merged.length, 1);
+    assert.ok(!has(merged, 'Cloudroom') && !has(merged, 'ROO'));
+  });
+
+  test(lang + ' · projects find Engram by prefix and restore filters', t => {
+    const {window, doc, search, box, select} = load(t, lang + '/projects');
+    assert.ok(has(search('eng'), 'Engram'), 'eng finds Engram');
+    assert.ok(has(search('Engram'), 'Engram'));
+    assert.ok(has(search('eng', 'ai'), 'Engram'));
+    window.dispatchEvent(new window.PageTransitionEvent('pagehide'));
+    box.value = '';
+    select.value = 'all';
+    window.dispatchEvent(new window.PageTransitionEvent('pageshow'));
+    assert.equal(box.value, 'eng');
+    assert.equal(select.value, 'ai');
+    assert.ok(has([...doc.querySelectorAll('[data-category]:not([hidden]) h2')].map(h => h.textContent.trim()), 'Engram'));
   });
 
   test(lang + ' · related site, diacritics and restored filters', t => {

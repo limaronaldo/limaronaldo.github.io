@@ -341,3 +341,4 @@ h1,.hero h1,.page-head h1{font-weight:250;letter-spacing:-.035em;line-height:1.0
   .language { padding-left:6px; }
   .language a,.language span { padding-inline:6px; }
 }
+.links > a { min-height: 24px; }

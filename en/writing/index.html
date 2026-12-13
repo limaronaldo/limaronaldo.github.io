@@ -21,14 +21,14 @@
 <meta property="og:image" content="https://limaronaldo.github.io/assets/social-en.png">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
-<script defer src="../../assets/site.js"></script>
+<script defer blocking="render" src="../../assets/site.js"></script>
 <link rel="stylesheet" href="../../assets/writing.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://limaronaldo.github.io/en/writing/#webpage","url":"https://limaronaldo.github.io/en/writing/","description":"Ronaldo Lima writes about agent memory in Engram, Gestalt inference on Apple Silicon and recovery from partial failures with the ROO design method.","inLanguage":"en","name":"Software engineering and AI articles | Ronaldo Lima","isPartOf":{"@id":"https://limaronaldo.github.io/#website"},"hasPart":[{"@id":"https://limaronaldo.github.io/en/writing/engram-sqlite/#article"},{"@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#article"},{"@id":"https://limaronaldo.github.io/en/writing/roo/#article"}],"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/en/about/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://limaronaldo.github.io/en/writing/#webpage","url":"https://limaronaldo.github.io/en/writing/","description":"Ronaldo Lima writes about agent memory in Engram, Gestalt inference on Apple Silicon and recovery from partial failures with the ROO design method.","inLanguage":"en","name":"Software engineering and AI articles | Ronaldo Lima","isPartOf":{"@id":"https://limaronaldo.github.io/#website"},"hasPart":[{"@id":"https://limaronaldo.github.io/en/writing/agentshield-fingerprints/#article"},{"@id":"https://limaronaldo.github.io/en/writing/engram-sqlite/#article"},{"@id":"https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/#article"},{"@id":"https://limaronaldo.github.io/en/writing/roo/#article"}],"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/en/about/"}]}</script>
 </head>
 <body class="">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap nav">
-<a class="brand" href="../" aria-label="Ronaldo Lima: home"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a>
+<a class="brand" href="../" aria-label="RL Ronaldo Lima · home"><span class="mark" aria-hidden="true">RL</span> Ronaldo Lima</a>
 <button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
 <nav id="primary-navigation" class="navlinks" aria-label="Main navigation">
 <a href="../about/">About</a>
@@ -38,24 +38,29 @@
 <a href="./" aria-current="page">Articles</a>
 <a href="../contact/">Contact</a>
 </nav>
-<nav class="language" aria-label="Language"><span aria-current="true">EN</span><a href="../../pt/writing/" lang="pt-BR" hreflang="pt-BR" aria-label="Ler em português">PT</a></nav>
+<nav class="language" aria-label="Language"><span aria-current="true">EN</span><a href="../../pt/writing/" lang="pt-BR" hreflang="pt-BR" aria-label="PT · Ler em português">PT</a></nav>
 </div></header>
 <main id="main" tabindex="-1"><div class="page-head"><div class="wrap"><div class="kicker"><a rel="author" href="../about/">Ronaldo Lima</a></div>
 <h1>Technical articles</h1>
 <p class="sub">I write about engineering decisions you can trace back to code. Each article follows one problem through a worked example and the limits of the available evidence.</p></div></div>
 <div class="wrap story-list">
 <article class="story-row">
-<div class="story-meta"><span class="mono">01 / Agent memory</span><time datetime="2026-12-12">December 12, 2026</time></div>
+<div class="story-meta"><span class="mono">01 / Analysis tooling</span><time datetime="2026-12-12">December 12, 2026</time></div>
+<div>
+<h2><a href="agentshield-fingerprints/">How do you give stable identifiers to identical findings?<span aria-hidden="true"> ↗</span></a></h2>
+<p>Imagine three findings from the same rule, in the same file, with the same description. If the identifier uses only that data, the three become one. That is the defect I fixed in AgentShield.</p></div></article>
+<article class="story-row">
+<div class="story-meta"><span class="mono">02 / Agent memory</span><time datetime="2026-12-12">December 12, 2026</time></div>
 <div>
 <h2><a href="engram-sqlite/">Which memories belong in an Engram search?<span aria-hidden="true"> ↗</span></a></h2>
 <p>Three memories share the same text and tag. One belongs to another workspace. When I ran the conflict check in Engram, I expected exactly one pair.</p></div></article>
 <article class="story-row">
-<div class="story-meta"><span class="mono">02 / Multimodal inference</span><time datetime="2026-12-12">December 12, 2026</time></div>
+<div class="story-meta"><span class="mono">03 / Multimodal inference</span><time datetime="2026-12-12">December 12, 2026</time></div>
 <div>
 <h2><a href="gestalt-apple-silicon/">How I fixed Gestalt sampling on Apple Silicon<span aria-hidden="true"> ↗</span></a></h2>
 <p>Gestalt could fail on a Mac even at zero temperature. The clue was a second operation that ran after the model had already picked its answer tokens.</p></div></article>
 <article class="story-row">
-<div class="story-meta"><span class="mono">03 / Software architecture</span><time datetime="2026-12-12">December 12, 2026</time></div>
+<div class="story-meta"><span class="mono">04 / Software architecture</span><time datetime="2026-12-12">December 12, 2026</time></div>
 <div>
 <h2><a href="roo/">ROO and the payment that stayed pending<span aria-hidden="true"> ↗</span></a></h2>
 <p>The provider approved a charge. The application crashed before it could save the confirmation. When the service restarts, the order still says pending. What information lets us finish with a single charge?</p></div></article>

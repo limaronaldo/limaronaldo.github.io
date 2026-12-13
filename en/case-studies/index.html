@@ -21,13 +21,13 @@
 <meta property="og:image" content="https://limaronaldo.github.io/assets/social-en.png">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
-<script defer src="../../assets/site.js"></script>
+<script defer blocking="render" src="../../assets/site.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://limaronaldo.github.io/en/case-studies/#webpage","url":"https://limaronaldo.github.io/en/case-studies/","description":"How Ronaldo Lima fixed multimodal sampling in Gestalt on Apple Silicon, what he tested in pull request #3 and what remains unverified.","inLanguage":"en","name":"Gestalt on Apple Silicon and Other Case Studies | Ronaldo Lima","isPartOf":{"@id":"https://limaronaldo.github.io/#website"},"citation":["https://github.com/GeWu-Lab/Gestalt/pull/3"],"relatedLink":["https://limaronaldo.github.io/en/writing/gestalt-apple-silicon/"],"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/en/about/"}]}</script>
 </head>
 <body class="">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap nav">
-<a class="brand" href="../" aria-label="Ronaldo Lima: home"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a>
+<a class="brand" href="../" aria-label="RL Ronaldo Lima · home"><span class="mark" aria-hidden="true">RL</span> Ronaldo Lima</a>
 <button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
 <nav id="primary-navigation" class="navlinks" aria-label="Main navigation">
 <a href="../about/">About</a>
@@ -37,7 +37,7 @@
 <a href="../writing/">Articles</a>
 <a href="../contact/">Contact</a>
 </nav>
-<nav class="language" aria-label="Language"><span aria-current="true">EN</span><a href="../../pt/case-studies/" lang="pt-BR" hreflang="pt-BR" aria-label="Ler em português">PT</a></nav>
+<nav class="language" aria-label="Language"><span aria-current="true">EN</span><a href="../../pt/case-studies/" lang="pt-BR" hreflang="pt-BR" aria-label="PT · Ler em português">PT</a></nav>
 </div></header>
 <main id="main" tabindex="-1">
 <section class="page-head"><div class="wrap"><div class="kicker">Professional portfolio</div>
@@ -45,7 +45,7 @@
 <p class="sub">Technical cases based on public artifacts, without unauthorized internal data or commercial metrics.</p></div></section><div class="wrap content">
 <article class="tile" id="gestalt-mps"><div class="mono">ML ENGINEERING</div>
 <h2>Gestalt · MPS</h2>
-<p>Gestalt converted values to FP64, a format Apple’s MPS backend cannot represent. In pull request #3, Ronaldo Lima switched confidence calculations to FP32 and ranked Gumbel samples in log space. The pull request reports six MPS failures before the fix. All seven CPU and MPS regression cases passed after the change. Inference with the published checkpoint ran on an Apple M5 Pro without CPU fallback.</p><span class="status merged">Merged</span><div class="diagram" aria-label="Conceptual fix flow"><span>FP64 → FP32</span><b aria-hidden="true">→</b><span>Log-space ranking</span><b aria-hidden="true">→</b><span>CPU/MPS tests</span></div>
+<p>Gestalt converted values to FP64, a format Apple’s MPS backend cannot represent. In pull request #3, Ronaldo Lima switched confidence calculations to FP32 and ranked Gumbel samples in log space. The pull request reports six MPS failures before the fix. All seven CPU and MPS regression cases passed after the change. Inference with the published checkpoint ran on an Apple M5 Pro without CPU fallback.</p><span class="status merged">Merged</span><div class="diagram" role="group" aria-label="Conceptual fix flow"><span>FP64 → FP32</span><b aria-hidden="true">→</b><span>Log-space ranking</span><b aria-hidden="true">→</b><span>CPU/MPS tests</span></div>
 <p class="limit">Merged Nov 23, 2026, 06:24 UTC (9ab8bcd). Results reported by the PR, not rerun for this audit. No CUDA hardware test, benchmark, or production claim.</p>
 <div class="links"><a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">PR #3</a><a href="../writing/gestalt-apple-silicon/">Gestalt sampling on Apple Silicon ↗</a></div></article>
 <h2 style="margin-top:32px">Other implementation studies</h2><div class="grid">

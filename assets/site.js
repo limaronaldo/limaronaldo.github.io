@@ -27,12 +27,18 @@
     const status = form.querySelector('[role="status"]');
     const search = form.querySelector('input[type="search"]');
     const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    // Terms of two or three characters match whole words or word prefixes only,
+    // so "roo" does not match inside "Cloudroom" but "eng" still finds "Engram".
+    const isShort = term => /^[\p{L}\p{N}]{2,3}$/u.test(term);
     if (!select || !target || !status) continue;
     if (search) search.autocomplete = 'on';
     const cards = [...target.querySelectorAll('[data-category]')].map(card => {
       const text = normalize(card.innerText);
-      return { card, text, words: new Set(text.match(/[\p{L}\p{N}]+/gu)) };
+      return { card, text, words: text.match(/[\p{L}\p{N}]+/gu) ?? [] };
     });
+    function matches(term, text, words) {
+      return isShort(term) ? words.some(word => word.startsWith(term)) : text.includes(term);
+    }
     let lastChoice = select.value;
     let lastSearch = search?.value || '';
     function update() {
@@ -42,9 +48,8 @@
       lastSearch = search?.value || '';
       let count = 0;
       for (const { card, text, words } of cards) {
-        // Short acronyms must be standalone words (e.g. ROO vs Cloudroom).
         const visible = (choice === 'all' || card.dataset.category === choice)
-          && terms.every(term => /^[a-z]{2,3}$/.test(term) ? words.has(term) : text.includes(term));
+          && terms.every(term => matches(term, text, words));
         card.hidden = !visible;
         if (visible) count++;
       }
