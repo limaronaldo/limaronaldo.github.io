@@ -220,9 +220,10 @@ jobs:
           EXPECTED_TAR_SHA256: ${{ needs.package.outputs.tar_sha256 }}
           EXPECTED_MANIFEST_SHA256: ${{ needs.package.outputs.manifest_sha256 }}
         run: bash _src/release/unpack.sh
-      - name: Install Chromium
-        working-directory: _src
-        run: npx playwright install --with-deps chromium
+      - name: Select the runner's Chrome for Lighthouse
+        run: |
+          chrome="$(command -v google-chrome)"
+          echo "PERF_CHROME_PATH=$chrome" >> "$GITHUB_ENV"
       - name: Serve verified candidate on localhost
         run: |
           set -euo pipefail

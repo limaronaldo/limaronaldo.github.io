@@ -10,12 +10,13 @@
  *                         Report from this same script on the base commit, same machine.
  *                         A drop of more than 5 points (performance or accessibility) fails.
  *   --no-sandbox          Pass --no-sandbox to Chromium (containers/CI only).
- * Env: BASE_URL, REPORT_DIR, PERF_SMOKE=1, PERF_BASELINE.
+ * Env: BASE_URL, REPORT_DIR, PERF_SMOKE=1, PERF_BASELINE, PERF_CHROME_PATH.
  * Exit codes: 0 pass, 1 threshold/baseline/run failure, 2 usage/environment error.
  * Field data (CrUX/RUM, INP) is deliberately NOT part of this gate.
  */
 
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import pw from '@playwright/test';
@@ -99,7 +100,7 @@ const spread = (values) => (values.length ? Math.max(...values) - Math.min(...va
 const score100 = (category) => (category && typeof category.score === 'number' ? Math.round(category.score * 100) : null);
 
 async function runOnce({ url, route, run, chromePath, chromeFlags, outDir, origin }) {
-  const chrome = await chromeLauncher.launch({ chromePath, chromeFlags, logLevel: 'silent' });
+  const chrome = await chromeLauncher.launch({ chromePath, chromeFlags, logLevel: 'error' });
   try {
     const result = await lighthouse(url, {
       port: chrome.port,
@@ -275,14 +276,15 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   let chromiumVersion;
-  let chromePath;
+  const chromePath = process.env.PERF_CHROME_PATH || chromium.executablePath();
+  if (!path.isAbsolute(chromePath)) die('PERF_CHROME_PATH must be an absolute path.');
   try {
-    const browser = await chromium.launch();
-    chromiumVersion = browser.version();
-    chromePath = chromium.executablePath();
-    await browser.close();
+    const version = execFileSync(chromePath, ['--version'], { encoding: 'utf8', timeout: 10000 });
+    chromiumVersion = version.match(/\d+\.\d+\.\d+\.\d+/)?.[0];
+    if (!chromiumVersion) die('Could not identify Chrome version.');
+    console.log(`perf: ${version.trim()}`);
   } catch (error) {
-    die(`cannot launch Playwright Chromium (try: npx playwright install chromium): ${String(error.message).split('\n')[0]}`);
+    die(`Cannot run ${chromePath} --version: ${String(error.message).split('\n')[0]}`);
   }
 
   const cpuCount = os.cpus().length;

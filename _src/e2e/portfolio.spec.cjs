@@ -183,6 +183,9 @@ for (const lang of LANGS) {
     await expect(nav).toBeVisible();
 
     await page.setViewportSize({ width: 761, height });
+    // CSS can hide the button before the media query change handler runs.
+    // Wait for adapt() to finish before crossing the breakpoint again.
+    await expect(page.locator('.menu-toggle')).toHaveJSProperty('hidden', true);
     await expect(toggle).toBeHidden();
     await expect(nav).toBeVisible();
 
