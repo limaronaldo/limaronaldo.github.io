@@ -21,13 +21,13 @@
 <meta property="og:image" content="https://limaronaldo.github.io/assets/social-pt.png">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
-<script defer src="../../assets/site.js"></script>
+<script defer blocking="render" src="../../assets/site.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://limaronaldo.github.io/pt/case-studies/#webpage","url":"https://limaronaldo.github.io/pt/case-studies/","description":"Como Ronaldo Lima corrigiu a amostragem multimodal do Gestalt no Apple Silicon e quais testes documentou no PR #3. Veja também outros estudos de engenharia.","inLanguage":"pt-BR","name":"Gestalt no Apple Silicon e outros estudos de caso | Ronaldo Lima","isPartOf":{"@id":"https://limaronaldo.github.io/#website"},"citation":["https://github.com/GeWu-Lab/Gestalt/pull/3"],"relatedLink":["https://limaronaldo.github.io/pt/writing/gestalt-apple-silicon/"],"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/pt/about/"}]}</script>
 </head>
 <body class="">
 <a class="skip" href="#main">Ir para o conteúdo</a>
 <header><div class="wrap nav">
-<a class="brand" href="../" aria-label="Ronaldo Lima: início"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a>
+<a class="brand" href="../" aria-label="RL Ronaldo Lima · início"><span class="mark" aria-hidden="true">RL</span> Ronaldo Lima</a>
 <button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
 <nav id="primary-navigation" class="navlinks" aria-label="Navegação principal">
 <a href="../about/">Sobre</a>
@@ -37,7 +37,7 @@
 <a href="../writing/">Artigos</a>
 <a href="../contact/">Contato</a>
 </nav>
-<nav class="language" aria-label="Idioma"><span aria-current="true">PT</span><a href="../../en/case-studies/" lang="en" hreflang="en" aria-label="Read in English">EN</a></nav>
+<nav class="language" aria-label="Idioma"><span aria-current="true">PT</span><a href="../../en/case-studies/" lang="en" hreflang="en" aria-label="EN · Read in English">EN</a></nav>
 </div></header>
 <main id="main" tabindex="-1">
 <section class="page-head"><div class="wrap"><div class="kicker">Portfólio profissional</div>
@@ -45,7 +45,7 @@
 <p class="sub">Casos técnicos baseados em artefatos públicos, sem métricas comerciais ou dados internos não autorizados.</p></div></section><div class="wrap content">
 <article class="tile" id="gestalt-mps"><div class="mono">ML ENGINEERING</div>
 <h2>Gestalt · MPS</h2>
-<p>O Gestalt convertia valores para FP64, formato incompatível com o backend MPS da Apple. No PR #3, Ronaldo Lima passou a calcular a confiança em FP32 e a ordenar as amostras de Gumbel em escala logarítmica. O PR relata seis falhas em MPS antes da correção e sete casos de regressão aprovados em CPU e MPS depois dela. A inferência com o checkpoint publicado rodou em um Apple M5 Pro sem recorrer à CPU.</p><span class="status merged">Integrado</span><div class="diagram" aria-label="Fluxo conceitual da correção"><span>FP64 → FP32</span><b aria-hidden="true">→</b><span>Log-space ranking</span><b aria-hidden="true">→</b><span>CPU/MPS tests</span></div>
+<p>O Gestalt convertia valores para FP64, formato incompatível com o backend MPS da Apple. No PR #3, Ronaldo Lima passou a calcular a confiança em FP32 e a ordenar as amostras de Gumbel em escala logarítmica. O PR relata seis falhas em MPS antes da correção e sete casos de regressão aprovados em CPU e MPS depois dela. A inferência com o checkpoint publicado rodou em um Apple M5 Pro sem recorrer à CPU.</p><span class="status merged">Integrado</span><div class="diagram" role="group" aria-label="Fluxo conceitual da correção"><span>FP64 → FP32</span><b aria-hidden="true">→</b><span>Log-space ranking</span><b aria-hidden="true">→</b><span>CPU/MPS tests</span></div>
 <p class="limit">Merge em 23/11/2026, 06:24 UTC (9ab8bcd). Resultados relatados no PR, não reexecutados nesta auditoria. Sem teste em CUDA, benchmark ou evidência de produção.</p>
 <div class="links"><a href="https://github.com/GeWu-Lab/Gestalt/pull/3" rel="noopener noreferrer">PR #3</a><a href="../writing/gestalt-apple-silicon/">Amostragem do Gestalt no Apple Silicon ↗</a></div></article>
 <h2 style="margin-top:32px">Outros estudos de implementação</h2><div class="grid">

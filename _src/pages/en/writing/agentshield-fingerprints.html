@@ -1,0 +1,71 @@
+{
+  "title": "How AgentShield tells duplicate findings apart | Ronaldo Lima",
+  "description": "Ronaldo Lima explains how AgentShield distinguishes repeated findings in one file and preserves their identifiers when line numbers change.",
+  "type": "WebPage",
+  "article": {
+    "headline": "How do you give stable identifiers to identical findings?",
+    "articleSection": "Analysis tooling",
+    "datePublished": "2026-12-12",
+    "about": {
+      "@type": "Thing",
+      "name": "AgentShield",
+      "url": "https://github.com/aiconnai/agentshield"
+    },
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "AgentShield · PR #92",
+        "url": "https://github.com/aiconnai/agentshield/pull/92"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Fingerprints in fingerprint.rs",
+        "url": "https://github.com/aiconnai/agentshield/blob/52dcb3cca8e53efbca82bbd7d6543d9b88b0a683/src/rules/fingerprint.rs"
+      }
+    ]
+  },
+  "lead": "Imagine three findings from the same rule, in the same file, with the same description. If the identifier uses only that data, the three become one. That is the defect I fixed in AgentShield."
+}
+---
+<main id="main" tabindex="-1">
+<article class="essay">
+{{intro}}
+<div class="wrap essay-grid">
+<nav aria-label="In this article" class="essay-outline"><div class="kicker">In this article</div><ol><li><a href="#s1">Two findings, one identifier</a></li><li><a href="#s2">A synthetic example</a></li><li><a href="#s3">What stays out of the calculation</a></li><li><a href="#s4">How to check the change</a></li><li><a href="#sources">Sources and code</a></li></ol></nav>
+<div class="essay-copy">
+<section id="s1">
+<h2>Two findings, one identifier</h2>
+<p>In <a href="https://github.com/aiconnai/agentshield/pull/92" rel="noopener noreferrer">PR #92 of aiconnai/agentshield</a>, one of the fixes changed the identifier each finding receives. According to the <a href="https://github.com/aiconnai/agentshield/blob/52dcb3cca8e53efbca82bbd7d6543d9b88b0a683/src/rules/fingerprint.rs" rel="noopener noreferrer">module comment in fingerprint.rs</a>, that identifier feeds <code>--baseline</code>, the <code>[[policy.suppressions]]</code> entries and the <code>fingerprint</code> field of the JSON, SARIF, HTML and console outputs.</p>
+<p>The PR description names three defects confirmed in the code. Findings of the same rule in the same file collided. The identifier changed between <code>scan .</code> and the absolute path of the same tree. And the documentation did not match the implementation.</p>
+<p>If two distinct findings get the same identifier, accepting one of them in a baseline accepts the other with it. Whoever approved a known problem did not approve the next one.</p></section>
+<section id="s2">
+<h2>A synthetic example</h2>
+<p>I built a fictional case to follow the rule. The file <code>pkg/loader.py</code> receives three findings from the rule <code>SHIELD-001</code>. Two have exactly the same snippet, <code>emit(item)</code>. The third has a different snippet. All three share the same evidence description and attack category.</p>
+<figure><figcaption>Synthetic example before and after inserting five lines at the start of the file.</figcaption>
+<table><thead><tr><th scope="col">Finding</th><th scope="col">Line</th><th scope="col">After +5</th><th scope="col">Snippet</th><th scope="col">Index</th></tr></thead><tbody>
+<tr><th scope="row">F1</th><td>8</td><td>13</td><td>emit(item)</td><td>0</td></tr>
+<tr><th scope="row">F2</th><td>21</td><td>26</td><td>emit(item)</td><td>1</td></tr>
+<tr><th scope="row">F3</th><td>35</td><td>40</td><td>emit(other)</td><td>0</td></tr></tbody></table>
+<details><summary>What would the old scheme do?</summary>
+<p>As the code describes it, version 1 combines the rule, the path, the first evidence description and the attack category. None of those fields separates F1, F2 and F3, so all three would share one identifier. This is a reading of the code, not a run I performed.</p></details>
+<details open><summary>What does scheme v2 do?</summary>
+<p>F1 and F2 form one group, because they share rule, path and normalized evidence. Ordered by line and column, F1 gets index 0 and F2 gets index 1. F3 has different evidence, forms its own group and gets index 0. The three identifiers differ.</p></details></figure></section>
+<section id="s3">
+<h2>What stays out of the calculation</h2>
+<p>Each field starts with its length. The SHA-256 digest covers the scheme tag, the rule id, the path relative to the scan root, the normalized evidence and the occurrence index. The line number is not included. When I insert five lines above, the three findings move down together, their relative order holds and the indexes stay 0, 1 and 0.</p>
+<p>Identifiers are computed once per scan, before the policy filters anything, and travel with the report in <code>ScanReport.fingerprints</code>. If I suppress F1, F2 keeps index 1. If the calculation ran after filtering, F2 would become the first of its group and inherit the identifier of the suppressed finding.</p>
+<p>There is a trade-off that I deduced from the rule, without seeing a test for it. An identical finding at the end of the group gets index 2 and shows up as new. An identical finding inserted between F1 and F2 shifts the index of whatever comes after it. The number of new findings stays correct, but which one is the old and which one is the new may swap.</p></section>
+<section id="s4">
+<h2>How to check the change</h2>
+<p>Open <code>fingerprint.rs</code> at revision <code>52dcb3c</code> in the sources below and look up the tests by name.</p>
+<p>Three tests in the file cover the cases in this text: <code>same_rule_findings_in_one_file_are_distinct</code>, <code>line_shift_above_findings_keeps_fingerprints</code> and <code>relative_and_absolute_scan_paths_agree</code>. They use other files and values. The table above is mine, and its values follow from the rules described in the code, not from a run.</p>
+<p>When I review an analysis tool, I start by asking what happens when two results look the same. The answer shows whether the identifier describes the finding or only the place where it was found.</p></section>
+<section id="sources">
+<h2>Sources and code</h2>
+<ul><li><a href="https://github.com/aiconnai/agentshield/pull/92" rel="noopener noreferrer">AgentShield · PR #92</a></li><li><a href="https://github.com/aiconnai/agentshield/blob/52dcb3cca8e53efbca82bbd7d6543d9b88b0a683/src/rules/fingerprint.rs" rel="noopener noreferrer">Fingerprints in fingerprint.rs</a></li></ul>
+<p class="small">The table illustrates the algorithm with synthetic data. The public tests use different values.</p>
+<a class="text-link" href="../../projects/agentshield/">See case study · AgentShield <span aria-hidden="true">↗</span></a></section>
+{{bio}}
+</div></div></article>
+<nav class="wrap essay-more" aria-label="More articles"><div class="kicker">More articles</div>
+<ul><li><a href="../gestalt-apple-silicon/">How I fixed Gestalt sampling on Apple Silicon</a></li><li><a href="../roo/">ROO and the payment that stayed pending</a></li></ul></nav></main>

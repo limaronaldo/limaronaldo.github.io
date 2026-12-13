@@ -21,14 +21,14 @@
 <meta property="og:image" content="https://limaronaldo.github.io/assets/social-pt.png">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/style.css">
-<script defer src="../../assets/site.js"></script>
+<script defer blocking="render" src="../../assets/site.js"></script>
 <link rel="stylesheet" href="../../assets/writing.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://limaronaldo.github.io/pt/writing/#webpage","url":"https://limaronaldo.github.io/pt/writing/","description":"Artigos de Ronaldo Lima sobre memória de agentes no Engram, inferência no Apple Silicon com Gestalt e recuperação de falhas com o método ROO.","inLanguage":"pt-BR","name":"Artigos de engenharia de software e IA | Ronaldo Lima","isPartOf":{"@id":"https://limaronaldo.github.io/#website"},"hasPart":[{"@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#article"},{"@id":"https://limaronaldo.github.io/pt/writing/gestalt-apple-silicon/#article"},{"@id":"https://limaronaldo.github.io/pt/writing/roo/#article"}],"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/pt/about/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://limaronaldo.github.io/pt/writing/#webpage","url":"https://limaronaldo.github.io/pt/writing/","description":"Artigos de Ronaldo Lima sobre memória de agentes no Engram, inferência no Apple Silicon com Gestalt e recuperação de falhas com o método ROO.","inLanguage":"pt-BR","name":"Artigos de engenharia de software e IA | Ronaldo Lima","isPartOf":{"@id":"https://limaronaldo.github.io/#website"},"hasPart":[{"@id":"https://limaronaldo.github.io/pt/writing/agentshield-fingerprints/#article"},{"@id":"https://limaronaldo.github.io/pt/writing/engram-sqlite/#article"},{"@id":"https://limaronaldo.github.io/pt/writing/gestalt-apple-silicon/#article"},{"@id":"https://limaronaldo.github.io/pt/writing/roo/#article"}],"author":{"@id":"https://limaronaldo.github.io/#ronaldo-lima"}},{"@type":"Person","@id":"https://limaronaldo.github.io/#ronaldo-lima","name":"Ronaldo Lima","alternateName":"limaronaldo","sameAs":["https://github.com/limaronaldo","https://www.linkedin.com/in/limaronaldo/"],"url":"https://limaronaldo.github.io/pt/about/"}]}</script>
 </head>
 <body class="">
 <a class="skip" href="#main">Ir para o conteúdo</a>
 <header><div class="wrap nav">
-<a class="brand" href="../" aria-label="Ronaldo Lima: início"><span class="mark" aria-hidden="true">RL</span>Ronaldo Lima</a>
+<a class="brand" href="../" aria-label="RL Ronaldo Lima · início"><span class="mark" aria-hidden="true">RL</span> Ronaldo Lima</a>
 <button type="button" class="menu-toggle" aria-controls="primary-navigation" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button>
 <nav id="primary-navigation" class="navlinks" aria-label="Navegação principal">
 <a href="../about/">Sobre</a>
@@ -38,24 +38,29 @@
 <a href="./" aria-current="page">Artigos</a>
 <a href="../contact/">Contato</a>
 </nav>
-<nav class="language" aria-label="Idioma"><span aria-current="true">PT</span><a href="../../en/writing/" lang="en" hreflang="en" aria-label="Read in English">EN</a></nav>
+<nav class="language" aria-label="Idioma"><span aria-current="true">PT</span><a href="../../en/writing/" lang="en" hreflang="en" aria-label="EN · Read in English">EN</a></nav>
 </div></header>
 <main id="main" tabindex="-1"><div class="page-head"><div class="wrap"><div class="kicker"><a rel="author" href="../about/">Ronaldo Lima</a></div>
 <h1>Artigos técnicos</h1>
 <p class="sub">Escrevo sobre decisões de engenharia que podem ser conferidas no código. Cada artigo acompanha um problema, um exemplo e os limites do que foi testado.</p></div></div>
 <div class="wrap story-list">
 <article class="story-row">
-<div class="story-meta"><span class="mono">01 / Memória de agentes</span><time datetime="2026-12-12">12 de dezembro de 2026</time></div>
+<div class="story-meta"><span class="mono">01 / Ferramentas de análise</span><time datetime="2026-12-12">12 de dezembro de 2026</time></div>
+<div>
+<h2><a href="agentshield-fingerprints/">Como dar identificadores estáveis a achados idênticos?<span aria-hidden="true"> ↗</span></a></h2>
+<p>Imagine três achados da mesma regra, no mesmo arquivo, com a mesma descrição. Se o identificador usar só esses dados, os três viram um. Foi esse defeito que corrigi no AgentShield.</p></div></article>
+<article class="story-row">
+<div class="story-meta"><span class="mono">02 / Memória de agentes</span><time datetime="2026-12-12">12 de dezembro de 2026</time></div>
 <div>
 <h2><a href="engram-sqlite/">Quais memórias entram na busca do Engram com SQLite?<span aria-hidden="true"> ↗</span></a></h2>
 <p>Três memórias têm o mesmo texto e a mesma etiqueta. Uma delas pertence a outro espaço de trabalho. Ao procurar conflitos no Engram, eu esperava encontrar exatamente um par.</p></div></article>
 <article class="story-row">
-<div class="story-meta"><span class="mono">02 / Inferência multimodal</span><time datetime="2026-12-12">12 de dezembro de 2026</time></div>
+<div class="story-meta"><span class="mono">03 / Inferência multimodal</span><time datetime="2026-12-12">12 de dezembro de 2026</time></div>
 <div>
 <h2><a href="gestalt-apple-silicon/">Como corrigi a amostragem do Gestalt no Apple Silicon<span aria-hidden="true"> ↗</span></a></h2>
 <p>O Gestalt podia falhar no Mac mesmo com temperatura zero. A pista estava numa segunda operação, executada depois de o modelo escolher os tokens da resposta.</p></div></article>
 <article class="story-row">
-<div class="story-meta"><span class="mono">03 / Arquitetura de software</span><time datetime="2026-12-12">12 de dezembro de 2026</time></div>
+<div class="story-meta"><span class="mono">04 / Arquitetura de software</span><time datetime="2026-12-12">12 de dezembro de 2026</time></div>
 <div>
 <h2><a href="roo/">ROO e o pagamento que ficou pendente<span aria-hidden="true"> ↗</span></a></h2>
 <p>O provedor aprovou uma cobrança. A aplicação caiu antes de salvar a confirmação. Quando o serviço volta, o pedido aparece como pendente. Que informação permite terminar o trabalho com uma única cobrança?</p></div></article>

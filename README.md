@@ -2,7 +2,7 @@
 
 [Português](https://limaronaldo.github.io/pt/) · [English](https://limaronaldo.github.io/en/) · [Artigos](https://limaronaldo.github.io/pt/writing/)
 
-O GitHub Pages publica o HTML estático da raiz de `main`. O gerador usa Python 3.9 ou superior e a biblioteca padrão. O Node.js 22 e o jsdom servem apenas para testes.
+O GitHub Pages publica o HTML estático da raiz de `main`. O gerador usa Python 3.9 ou superior e a biblioteca padrão. A validação e o empacotamento usam Node 22.22 ou superior na linha 22.
 
 ## Editar e conferir
 
@@ -13,10 +13,10 @@ python3 _src/build.py
 python3 _src/build.py --check
 node --check assets/site.js
 npm test --prefix _src
-python3 -m http.server 8824 --bind 127.0.0.1
+git diff --check
 ```
 
-Abra [a prévia local](http://127.0.0.1:8824/). Confira menu móvel, filtros, alternância de idioma, links e impressão. Encerre com Ctrl+C. Para comparar somente os HTMLs e o XML em outra pasta, use `python3 _src/build.py --output /caminho/da/previa`. O gerador não copia os recursos estáticos nessa modalidade.
+Para comparar somente os HTMLs e o XML em outra pasta, use `python3 _src/build.py --output /caminho/da/previa`. O gerador não copia os recursos estáticos nessa modalidade.
 
 ## Onde fazer mudanças
 
@@ -28,4 +28,30 @@ Abra [a prévia local](http://127.0.0.1:8824/). Confira menu móvel, filtros, al
 
 Inclua no mesmo commit as fontes e a saída gerada. A opção `--check` detecta diferenças sem gravar arquivos. Para remover uma rota, revise os links e as duas traduções. O gerador avisa quando encontra saídas sem fonte e nunca as exclui automaticamente.
 
-O workflow [Portfolio checks](.github/workflows/portfolio.yml) roda nos pull requests e em pushes para `main`. Ele confere geração, sitemap, pares de idioma, links, fragmentos, autoria, metadados e interações simuladas. A publicação do Pages permanece independente desses testes.
+## Conferir o pacote em navegadores reais
+
+Rode na raiz, com as dependências do lockfile instaladas. A suíte rápida usa jsdom e testes de empacotamento. Para a validação completa, o Playwright instala os três navegadores de teste. Use uma pasta temporária nova a cada execução.
+
+```sh
+_src/node_modules/.bin/playwright install chromium firefox webkit
+export RUN_DIR="$(mktemp -d)"
+export SITE_DIR="$RUN_DIR/site" REPORT_DIR="$RUN_DIR/reports"
+export BASE_URL=http://127.0.0.1:4300
+npm run stage --prefix _src
+node _src/release/verify.cjs "$SITE_DIR" "$SITE_DIR.manifest.sha256"
+python3 _src/quality/serve.py >"$RUN_DIR/http.log" 2>&1 &
+server_pid=$!
+curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$BASE_URL/" -o /dev/null
+npm run test:e2e --prefix _src
+npm run test:a11y --prefix _src -- --print-pdf
+npm run test:perf --prefix _src
+kill "$server_pid"
+```
+
+Confira a saída de cada etapa. Se a porta estiver em uso, escolha outra em `BASE_URL`. O pacote exige destino vazio fora do repositório. O manifesto fica ao lado dele. Ao adicionar um recurso público, reveja a lista de arquivos em `_src/release/lib.cjs`. Os relatórios ficam em `$REPORT_DIR/{e2e,axe,perf}`. Confira a ordem de foco, zoom de 200% e os PDFs de `axe/print` nos dois idiomas.
+
+O Lighthouse executa três rodadas móveis em sete rotas, em perfis novos. Evite outros testes pesados em paralelo. Os mínimos das medianas são 90 em desempenho e 95 em acessibilidade. Para comparar versões, sirva os arquivos públicos da base com a mesma configuração, rode o mesmo teste em outro diretório de relatórios e defina `PERF_BASELINE` com o caminho absoluto de `perf/perf-report.json` da base ao testar o candidato. Uma queda superior a cinco pontos reprova a comparação. A medição de laboratório não fornece INP de usuários reais. Para busca e citações, siga o [procedimento de medição](_src/measurement/README.md).
+
+## Publicação
+
+[Portfolio checks](.github/workflows/portfolio.yml) valida a geração, monta um pacote único e confere os hashes antes de cada suíte. Um PR só executa verificações. Para publicar por Actions, siga o [roteiro de transição e recuperação](_src/release/ACTIVATION.md). Enquanto a origem do Pages for a raiz de `main` em modo `legacy`, um push nessa branch pode publicar independentemente do resultado dos testes.
