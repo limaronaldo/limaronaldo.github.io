@@ -33,7 +33,8 @@
     if (!select || !target || !status) continue;
     if (search) search.autocomplete = 'on';
     const cards = [...target.querySelectorAll('[data-category]')].map(card => {
-      const text = normalize(card.innerText);
+      const hrefs = [...card.querySelectorAll('a[href]')].map(a => a.getAttribute('href') || '').join(' ');
+      const text = normalize(`${card.innerText} ${hrefs}`);
       return { card, text, words: text.match(/[\p{L}\p{N}]+/gu) ?? [] };
     });
     function matches(term, text, words) {

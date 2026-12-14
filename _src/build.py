@@ -83,14 +83,13 @@ def structured_data(meta, url, lang, slug):
     person = {
         "@type": "Person", **AUTHOR, "name": "Ronaldo Lima", "alternateName": "limaronaldo",
         "sameAs": [GITHUB, LINKEDIN], "url": BASE + lang + "/about/",
-    }
-    if not root and (slug in ("", "cv", "about") or article):
-        person["jobTitle"] = "Head de Tecnologia" if lang == "pt" else "Head of Technology"
-        person["worksFor"] = {
+        "jobTitle": "Head de Tecnologia" if lang == "pt" else "Head of Technology",
+        "worksFor": {
             "@type": "Organization", "@id": "https://www.ibvi.ai/#organization",
             "name": "Instituto Brasileiro de Valores Imobiliários",
             "alternateName": "IBVI", "url": "https://www.ibvi.ai/",
-        }
+        },
+    }
     person.update(meta.get("profile", {}))
     common = {
         "url": url, "description": meta["description"],
@@ -103,15 +102,26 @@ def structured_data(meta, url, lang, slug):
     for field in ("about", "citation", "hasPart", "relatedLink"):
         if field in meta:
             page[field] = meta[field]
-    nodes = [page, person]
+    website = {
+        "@type": "WebSite", **SITE, "name": person["name"], "url": BASE,
+        "inLanguage": list(LANGUAGES.values()), "author": AUTHOR,
+    }
+    nodes = [website, page, person]
     if root:
-        nodes.insert(0, {"@type": "WebSite", **SITE, "name": person["name"], "url": BASE,
-                         "inLanguage": common["inLanguage"], "author": AUTHOR})
+        pass
     elif article:
-        page["isPartOf"] = {"@id": BASE + lang + "/writing/#webpage"}
+        writing_url = BASE + lang + "/writing/"
+        writing_page = {"@id": writing_url + "#webpage"}
+        page["isPartOf"] = writing_page
         page["mainEntity"] = {"@id": url + "#article"}
         nodes.append({
+            "@type": "CollectionPage", **writing_page, "url": writing_url,
+            "inLanguage": LANGUAGES[lang], "isPartOf": SITE,
+        })
+        nodes.append({
             "@type": "Article", **page["mainEntity"], **common, **article,
+            "dateModified": meta.get("lastmod", article["datePublished"]),
+            "image": BASE + ("assets/social-pt.png" if lang == "pt" else "assets/social-en.png"),
             "mainEntityOfPage": {"@id": page["@id"]}, "author": AUTHOR,
         })
     elif slug in ("", "about", "cv"):
@@ -148,7 +158,16 @@ def render(route, meta, body, stories):
         if slug.split("/")[0] == "writing":
             extra += f'\n<link rel="stylesheet" href="{assets}writing.css">'
         if slug == "writing":
-            meta["hasPart"] = [{"@id": BASE + path + "#article"} for path, _ in stories]
+            meta["hasPart"] = [
+                {
+                    "@type": "Article",
+                    "@id": BASE + path + "#article",
+                    "url": BASE + path,
+                    "headline": info["article"]["headline"],
+                    "datePublished": info["article"]["datePublished"],
+                }
+                for path, info in stories
+            ]
             cards = [template("story", number=f"{i:02}", link=path.removeprefix(route),
                               **story_fields(lang, info))
                      for i, (path, info) in enumerate(stories, 1)]
