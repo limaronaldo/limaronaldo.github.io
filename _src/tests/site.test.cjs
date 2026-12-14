@@ -21,10 +21,10 @@ const menus = new Map();
 const types = new Set();
 const refs = new Set();
 
-function references(value) {
+function references(value, targetTypes = types, targetRefs = refs) {
   if (!value || typeof value !== 'object') return;
-  if (value['@id']) (value['@type'] ? types : refs).add(value['@id']);
-  Object.values(value).forEach(references);
+  if (value['@id']) (value['@type'] ? targetTypes : targetRefs).add(value['@id']);
+  Object.values(value).forEach(v => references(v, targetTypes, targetRefs));
 }
 
 function one(doc, selector) {
@@ -86,13 +86,19 @@ for (const [url, doc] of pages) {
       }
     }
     const graph = JSON.parse(one(doc, 'script[type="application/ld+json"]').textContent)['@graph'];
+    const localTypes = new Set();
+    const localRefs = new Set();
     references(graph);
+    references(graph, localTypes, localRefs);
+    assert.deepEqual([...localRefs].filter(id => !localTypes.has(id)), [], url);
     const nodes = new Map(graph.map(node => [node['@id'], node]));
     assert.equal(nodes.size, graph.length);
     const page = nodes.get(url+'#webpage');
     assert.equal(page.description, description);
     assert.equal(nodes.get(person).name, 'Ronaldo Lima');
     assert.equal(nodes.get(person).url, base + lang + '/about/');
+    assert.equal(nodes.get(person).worksFor?.alternateName, 'IBVI');
+    assert.ok(nodes.get(person).jobTitle);
     if (slug.startsWith('projects/') && slug !== 'projects/') {
       assert.ok(doc.querySelector('main .sub a[href^="https://github.com/"]'));
     }
@@ -103,6 +109,8 @@ for (const [url, doc] of pages) {
       assert.equal(article.author['@id'], person);
       assert.equal(article.description, description);
       assert.equal(article.datePublished, one(doc, 'time').dateTime);
+      assert.ok(article.dateModified);
+      assert.match(article.image, /^https:\/\/limaronaldo\.github\.io\/assets\/social-(pt|en)\.png$/);
       assert.equal(article.inLanguage, language);
       assert.equal(one(doc,'a[rel=author]').href, nodes.get(person).url);
       assert.deepEqual(new Set(article.citation.map(i => i.url)),

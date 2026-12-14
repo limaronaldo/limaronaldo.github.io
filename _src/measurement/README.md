@@ -12,13 +12,19 @@ Regras gerais:
 
 ## Escopo
 
-Linha de base atual: **43 páginas**. Artigos:
+- **Escopo v1 (histórico preservado, pré-`5ba6e86`):** 43 páginas e seis páginas de artigos (`engram-sqlite`, `gestalt-apple-silicon`, `roo`). Mantido como registro histórico de T0; não sobrescrever capturas anteriores.
+- **Escopo v2 (vigente desde `2026-12-12`, commit `5ba6e86`, documentado em `2026-12-14`):** **45 páginas** e oito páginas de artigos:
+  - `/pt/writing/agentshield-fingerprints/`, `/en/writing/agentshield-fingerprints/`
+  - `/pt/writing/engram-sqlite/`, `/en/writing/engram-sqlite/`
+  - `/pt/writing/gestalt-apple-silicon/`, `/en/writing/gestalt-apple-silicon/`
+  - `/pt/writing/roo/`, `/en/writing/roo/`
 
-- `/pt/writing/engram-sqlite/`, `/en/writing/engram-sqlite/`
-- `/pt/writing/gestalt-apple-silicon/`, `/en/writing/gestalt-apple-silicon/`
-- `/pt/writing/roo/`, `/en/writing/roo/`
+Páginas-chave de status (escopo v2): `/`, `/pt/`, `/en/` e os oito artigos (**11 URLs**).
 
-Páginas-chave de status: `/`, `/pt/`, `/en/` e os seis artigos.
+**Coortes de exposição (não misturar em comparações pareadas):**
+- **Coorte A (`2026-11-28`):** rotas bilíngues publicadas no lançamento inicial (37 páginas, raiz com `noindex`).
+- **Coorte B (`2026-12-12`, 14h23 UTC−3, commit `58dd427`):** raiz `/` liberada para `index,follow` e verificação do Search Console adicionada.
+- **Coorte C (`2026-12-12`, commits `431cb73` e `5ba6e86`, deploy por Actions ativado em `2026-12-12` 22h18 UTC−3):** oito páginas de artigos bilíngues.
 
 **Exclusões:** `/universal-ai/` e `/roo/` são sites independentes e saem de toda análise. O filtro vale só para o prefixo da raiz: `^https://limaronaldo\.github\.io/(universal-ai|roo)/`. Os artigos `/pt/writing/roo/` e `/en/writing/roo/` **continuam no escopo**.
 
@@ -47,7 +53,7 @@ Toda linha registra **dia da captura, origem e escopo** (`capture_date`, `data_s
    - `xml_get_status`: GET do `sitemap.xml` por HTTP, para saber se o XML responde e é válido.
    - `gsc_report_status`, `gsc_last_read`, `gsc_discovered_urls`: o que o relatório do Search Console diz sobre a leitura pelo Google.
    - Não confundir "o XML responde" com "o Google leu".
-2. **Status por URL** (`url_status.csv`), para `/`, `/pt/`, `/en/` e os seis artigos. Manter quatro blocos separados:
+2. **Status por URL** (`url_status.csv`), para as 11 URLs-chave do escopo v2 (`/`, `/pt/`, `/en/` e os oito artigos). Manter quatro blocos separados:
    - `http_get_status`: GET simples.
    - **Índice**: `index_state`, `index_checked_at`, `google_canonical`, `last_crawl`. Vêm da Inspeção de URL, visão do índice do Google.
    - **Ao vivo**: `live_test_result`, `live_test_checked_at`. Vêm do "Testar URL ativo". É estado atual do servidor, não o estado no índice.
@@ -61,7 +67,7 @@ Toda linha registra **dia da captura, origem e escopo** (`capture_date`, `data_s
 - Janela **pós** = **P+1 a P+28**. Janela **pré** = **P-28 a P-1**. O dia P é de transição e fica fora das duas.
 - Cada janela tem exatamente 28 dias completos (4 semanas, mesma composição de dias da semana). Registrar `window_start`, `window_end` e `paired_baseline_start/end`.
 - Só fechar a janela quando o último dia já estiver fora do processamento do Search Console. Dias recentes e provisórios não entram. Se o último dia ainda estiver provisório, `data_complete=no` e a linha não é usada em comparação.
-- Sem 28 dias de histórico antes de P, a janela pré fica vazia (`history_available=no`). Isso significa "sem comparação", nunca zero.
+- Sem 28 dias de histórico válido das rotas avaliadas antes de P (por exemplo, a janela `14/11–11/12` para o lançamento de `28/11` e os artigos de `12/12`), a janela pré fica vazia (`history_available=no`, `comparable=no`). Isso significa "sem comparação", nunca zero. Manter as rodadas fixas (T+7, T+14 opcional, T+28) independentemente de todas as URLs já estarem indexadas.
 - Em T+7 não existe janela pós completa. Registrar só descoberta e indexação (`url_status.csv`) e, se quiser, desempenho parcial com `window_days` menor que 28 e `comparable=no`.
 - Comparar apenas pares com mesmo escopo, mesmo filtro de exclusão e mesma definição de segmento.
 - Guardar por linha: impressões, cliques, CTR e posição média (como o Search Console informa).
@@ -74,13 +80,13 @@ Separar **sempre** por idioma e por segmento. As regras abaixo ficam versionadas
 - **Branded** (marca): a consulta contém nome ou identificadores do autor: "ronaldo lima", "limaronaldo", "ronaldo" combinado com "ibvi", ou o domínio.
 - **Technical** (tema técnico): a consulta trata de tema sem nome do autor, como "gestalt apple silicon", "engram sqlite memory", "memória para agentes de IA".
 - **Other**: o que não encaixar. Consulta com nome **e** tema conta como branded, com o tema anotado em `topic`.
-- `topic`: `profile`, `gestalt`, `engram`, `roo` ou `other`.
+- `topic` (`segment_rules_version=v2`): `profile`, `gestalt`, `engram`, `agentshield`, `ecc`, `roo` ou `other`. (A série original `v1` não continha `agentshield` nem `ecc`.)
 
 Segmento por consulta exige exportação por consulta. Se o Search Console limitar ou anonimizar, registrar `segment=unknown`, sem estimar.
 
 ## GEO: citação por IA
 
-Repetir as **seis consultas originais da seção 7 do handoff, no mesmo serviço** (mesmo produto e modo). Se o handoff estiver ausente, usar a tabela abaixo (`query_id` fixo, série original). Pergunta nova abre série própria (`series_id` novo, `is_original_series=no`), sem misturar com a original.
+Repetir as **seis consultas originais da seção 7 do handoff, no mesmo serviço** (mesmo produto e modo). Se o handoff estiver ausente, usar a tabela abaixo (`query_id` fixo, série original). Note que as perguntas 3–6 citam autor e projeto (verificação nominal de dois temas, `gestalt` e `engram`, em PT e EN). Pergunta nova — inclusive consultas técnicas **sem o nome do autor** (por problema ou por projeto + problema) e temas novos (`agentshield`, `ecc`) — abre série própria (`series_id` novo, `is_original_series=no`), sem misturar com a original.
 
 | query_id | Tema | Idioma | Pergunta |
 |---|---|---|---|

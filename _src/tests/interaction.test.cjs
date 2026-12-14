@@ -48,6 +48,10 @@ for (const lang of ['pt', 'en']) {
     }
     assert.equal(search('cloudroom').length, 1);
     assert.equal(search('Gestalt').length, 2);
+    assert.equal(search('gewu-lab').length, 2);
+    assert.equal(search('aiconnai/engram').length, 1);
+    assert.equal(search('aiconnai/agentshield').length, 1);
+    assert.equal(search('affaan-m').length, 1);
     assert.equal(search('MPS gestalt', 'merged').length, 1);
     assert.deepEqual(search('xyz-not-a-result'), []);
     assert.match(doc.querySelector('[role=status]').textContent, /^0 /);
@@ -78,6 +82,8 @@ for (const lang of ['pt', 'en']) {
 
   test(lang + ' · projects find Engram by prefix and restore filters', t => {
     const {window, doc, search, box, select} = load(t, lang + '/projects');
+    assert.ok(has(search('aiconnai/engram'), 'Engram'), 'namespace finds Engram');
+    assert.ok(has(search('aiconnai/agentshield'), 'AgentShield'), 'namespace finds AgentShield');
     assert.ok(has(search('eng'), 'Engram'), 'eng finds Engram');
     assert.ok(has(search('Engram'), 'Engram'));
     assert.ok(has(search('eng', 'ai'), 'Engram'));

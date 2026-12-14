@@ -1,1 +1,1 @@
-milestone,run_date,service,service_version_or_mode,series_id,is_original_series,query_id,query_language,query_text,domain_present,direct_citation,cited_url,attribution_correct,ronaldo_mention_only,answer_ref,block_reason,notes
+capture_date,data_source,scope,milestone,run_date,service,service_version_or_mode,series_id,is_original_series,query_id,query_language,query_text,domain_present,direct_citation,cited_url,attribution_correct,ronaldo_mention_only,answer_ref,block_reason,notes
