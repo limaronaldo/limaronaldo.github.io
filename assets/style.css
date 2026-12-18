@@ -161,6 +161,8 @@ h1,.hero h1,.page-head h1{font-weight:250;letter-spacing:-.035em;line-height:1.0
   .editorial-research>div{padding:27px 0 0}
   .editorial-research>div+div{border-left:1px solid #444;padding-left:40px}
   .editorial-research h3{font:350 30px/1.2 var(--display);letter-spacing:-.035em;margin:14px 0}
+  .article-links{list-style:none;padding:0;margin:0 0 16px}
+  .article-links a{display:block;padding:6px 0;text-decoration:underline;text-underline-offset:4px;line-height:1.5}
   .editorial-research p{color:#bdbdbd;max-width:490px}
   .closing{background:radial-gradient(ellipse at 90% 100%,#252525,#090909 55%)}
   .closing h2{font-size:clamp(44px,6vw,88px);max-width:1000px}
