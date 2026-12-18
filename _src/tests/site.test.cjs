@@ -146,3 +146,15 @@ test('one shared illustration, requested only by desktop CSS', () => {
   assert.ok(read('assets/signature.svg').includes('xmlns="http://www.w3.org/2000/svg"'));
   assert.match(read('assets/style.css'), /@media screen and \(min-width:\s*761px\)\s*\{\s*\.signature-art\s*\{[^}]*signature\.svg/);
 });
+
+test('each homepage links directly to every article in its language', () => {
+  for (const lang of ['en', 'pt']) {
+    const home = base + lang + '/';
+    const links = new Set([...pages.get(home).querySelectorAll('main a[href]')].map(a => a.href));
+    for (const url of pages.keys()) {
+      if (url.startsWith(home + 'writing/') && url !== home + 'writing/') {
+        assert.ok(links.has(url), 'Missing homepage link to ' + url);
+      }
+    }
+  }
+});
