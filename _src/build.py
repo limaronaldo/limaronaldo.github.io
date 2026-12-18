@@ -227,13 +227,14 @@ def generate():
             ET.SubElement(entry, "lastmod").text = modified
     ET.indent(sitemap)
     outputs["sitemap.xml"] = ET.tostring(sitemap, encoding="unicode", xml_declaration=True) + "\n"
+    outputs["sitemap.txt"] = "".join(BASE + route + "\n" for route in pages)
     return outputs
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Compare without writing")
-    parser.add_argument("--output", type=Path, default=ROOT, help="Destination for HTML and XML")
+    parser.add_argument("--output", type=Path, default=ROOT, help="Destination for HTML, XML and TXT")
     args = parser.parse_args()
     outputs = generate()
     existing = {p.relative_to(args.output).as_posix() for lang in LANGUAGES
@@ -253,7 +254,7 @@ def main():
             dest.write_bytes(data)
     if args.check and changed:
         raise SystemExit(f"Run python3 _src/build.py to update: {changed}")
-    print(f"{len(outputs)-1} pages and sitemap, {len(changed)} files updated")
+    print(f"{len(outputs)-2} pages and two sitemaps, {len(changed)} files updated")
 
 
 if __name__ == "__main__":

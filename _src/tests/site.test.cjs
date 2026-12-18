@@ -123,6 +123,7 @@ for (const [url, doc] of pages) {
 test('sitemap, unique metadata, structured references and ownership', () => {
   const xml = new JSDOM(read('sitemap.xml'), {contentType:'application/xml'}).window.document;
   const locs = [...xml.querySelectorAll('loc')].map(el => el.textContent);
+  assert.equal(read('sitemap.txt'), locs.join('\n') + '\n');
   assert.equal(locs.length, pages.size);
   assert.deepEqual(new Set(locs), new Set(pages.keys()));
   assert.equal(titles.size, pages.size);
