@@ -41,7 +41,7 @@ const page = (lang, extra = '') => `<!doctype html><html lang="${lang}"><head>`
 
 const EXPECTED_FILES = [
   'assets/site.js', 'assets/style.css', 'en/index.html', 'google5433a6695b6ff71e.html',
-  'index.html', 'pt/index.html', 'robots.txt', 'sitemap.xml',
+  'index.html', 'pt/index.html', 'robots.txt', 'sitemap.txt', 'sitemap.xml',
 ];
 
 function makeRepo() {
@@ -54,6 +54,7 @@ function makeRepo() {
   write(root, 'robots.txt', 'User-agent: *\n');
   write(root, 'google5433a6695b6ff71e.html', 'google-site-verification: google5433a6695b6ff71e.html');
   write(root, 'sitemap.xml', '<urlset><url><loc>https://example.org/</loc></url><url><loc>https://example.org/pt/</loc></url><url><loc>https://example.org/en/</loc></url></urlset>');
+  write(root, 'sitemap.txt', 'https://example.org/\nhttps://example.org/pt/\nhttps://example.org/en/\n');
   // Noise that must never be staged.
   write(root, '_src/build.py', 'x');
   write(root, 'node_modules/x/index.js', 'x');
@@ -120,6 +121,7 @@ describe('staging', () => {
     ['broken internal link', (r) => write(r, 'en/index.html', page('en', '<a href="/nope/">x</a>')), /en\/index\.html: broken link \/nope\//],
     ['missing translation', (r) => write(r, 'pt/about.html', page('pt')), /translation missing: en\/about\.html/],
     ['wrong language attribute', (r) => write(r, 'en/index.html', page('pt')), /expected lang="en"/],
+    ['divergent text sitemap', (r) => write(r, 'sitemap.txt', 'https://example.org/\n'), /sitemap\.txt: differs/],
     ['sitemap entry without page', (r) => write(r, 'sitemap.xml', '<urlset><url><loc>https://example.org/</loc></url><url><loc>https://example.org/pt/gone/</loc></url></urlset>'), /sitemap\.xml: URL does not resolve/],
   ];
   for (const [name, mutate, pattern] of rejections) {

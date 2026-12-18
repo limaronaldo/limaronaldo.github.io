@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT_FILES = Object.freeze(['index.html', 'sitemap.xml', 'robots.txt', 'google5433a6695b6ff71e.html']);
+const ROOT_FILES = Object.freeze(['index.html', 'sitemap.txt', 'sitemap.xml', 'robots.txt', 'google5433a6695b6ff71e.html']);
 const PUBLIC_DIRS = Object.freeze(['pt', 'en', 'assets']);
 const HTML_DIRS = Object.freeze(['pt', 'en']);
 const REQUIRED = Object.freeze([...ROOT_FILES, 'pt/index.html', 'en/index.html', 'assets/site.js']);
@@ -146,6 +146,7 @@ function contentProblems(root, files) {
   }
   if (fileSet.has('sitemap.xml')) {
     const indexed = new Set();
+    const locations = [];
     const xml = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     for (const match of xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
       let pathname;
@@ -157,9 +158,14 @@ function contentProblems(root, files) {
       }
       const target = resolveLink(pathname, 'sitemap.xml');
       indexed.add(pathname);
+      locations.push(match[1]);
       if (!target || target.error || !resolves(target, fileSet)) {
         problems.push(`sitemap.xml: URL does not resolve to a packaged file: ${match[1]}`);
       }
+    }
+    if (fileSet.has('sitemap.txt')) {
+      const txt = fs.readFileSync(path.join(root, 'sitemap.txt'), 'utf8');
+      if (txt !== locations.join('\n') + '\n') problems.push('sitemap.txt: differs from XML locations');
     }
     for (const rel of files) {
       if (!rel.startsWith('pt/') && !rel.startsWith('en/') && rel !== 'index.html') continue;

@@ -16,7 +16,7 @@ npm test --prefix _src
 git diff --check
 ```
 
-Para comparar somente os HTMLs e o XML em outra pasta, use `python3 _src/build.py --output /caminho/da/previa`. O gerador não copia os recursos estáticos nessa modalidade.
+Para comparar somente os HTMLs e os sitemaps XML e TXT em outra pasta, use `python3 _src/build.py --output /caminho/da/previa`. O gerador não copia os recursos estáticos nessa modalidade.
 
 ## Onde fazer mudanças
 
@@ -24,6 +24,7 @@ Para comparar somente os HTMLs e o XML em outra pasta, use `python3 _src/build.p
 - Cada fonte começa com os metadados em JSON, seguidos de uma linha com `---` e do HTML do conteúdo principal. Crie cada página no mesmo caminho relativo em `pt` e `en`. Use links relativos ao diretório final, com barra no fim.
 - Para um artigo, use um arquivo existente de `writing/` como modelo. Atualize os campos `article` e `lead`, o conteúdo, as referências e os links relacionados. Mantenha os marcadores `{{intro}}` e `{{bio}}`. A listagem e o sitemap são gerados automaticamente. Ao revisar substancialmente um texto, indique `lastmod` no JSON em formato AAAA-MM-DD.
 - `_src/templates/` contém a estrutura compartilhada. `_src/build.py` define navegação, autoria, alternância de idiomas e dados estruturados. CSS, JavaScript e imagens são editados em `assets/`.
+- O arquivo experimental `sitemap.txt` contém as mesmas URLs do XML do portfólio, uma por linha. O envio separado no Search Console permite acompanhar a leitura sem alterar o robots.txt.
 - Preserve o arquivo público de verificação do Google e as duas linhas de sitemap em `robots.txt`. O domínio também hospeda o Universal AI.
 
 Inclua no mesmo commit as fontes e a saída gerada. A opção `--check` detecta diferenças sem gravar arquivos. Para remover uma rota, revise os links e as duas traduções. O gerador avisa quando encontra saídas sem fonte e nunca as exclui automaticamente.
