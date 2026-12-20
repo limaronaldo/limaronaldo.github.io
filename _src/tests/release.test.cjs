@@ -41,7 +41,7 @@ const page = (lang, extra = '') => `<!doctype html><html lang="${lang}"><head>`
 
 const EXPECTED_FILES = [
   'assets/site.js', 'assets/style.css', 'en/index.html', 'google5433a6695b6ff71e.html',
-  'index.html', 'pt/index.html', 'robots.txt', 'sitemap.txt', 'sitemap.xml',
+  'index.html', 'pt/index.html', 'robots.txt', 'sitemap-universal-ai.xml', 'sitemap.txt', 'sitemap.xml',
 ];
 
 function makeRepo() {
@@ -53,6 +53,7 @@ function makeRepo() {
   write(root, 'assets/style.css', 'body{}');
   write(root, 'robots.txt', 'User-agent: *\n');
   write(root, 'google5433a6695b6ff71e.html', 'google-site-verification: google5433a6695b6ff71e.html');
+  write(root, 'sitemap-universal-ai.xml', '<urlset><url><loc>https://example.org/universal-ai/</loc></url></urlset>');
   write(root, 'sitemap.xml', '<urlset><url><loc>https://example.org/</loc></url><url><loc>https://example.org/pt/</loc></url><url><loc>https://example.org/en/</loc></url></urlset>');
   write(root, 'sitemap.txt', 'https://example.org/\nhttps://example.org/pt/\nhttps://example.org/en/\n');
   // Noise that must never be staged.

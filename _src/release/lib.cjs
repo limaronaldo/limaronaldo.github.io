@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT_FILES = Object.freeze(['index.html', 'sitemap.txt', 'sitemap.xml', 'robots.txt', 'google5433a6695b6ff71e.html']);
+const ROOT_FILES = Object.freeze(['index.html', 'sitemap-universal-ai.xml', 'sitemap.txt', 'sitemap.xml', 'robots.txt', 'google5433a6695b6ff71e.html']);
 const PUBLIC_DIRS = Object.freeze(['pt', 'en', 'assets']);
 const HTML_DIRS = Object.freeze(['pt', 'en']);
 const REQUIRED = Object.freeze([...ROOT_FILES, 'pt/index.html', 'en/index.html', 'assets/site.js']);
