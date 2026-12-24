@@ -97,8 +97,13 @@ for (const [url, doc] of pages) {
     assert.equal(page.description, description);
     assert.equal(nodes.get(person).name, 'Ronaldo Lima');
     assert.equal(nodes.get(person).url, base + lang + '/about/');
-    assert.equal(nodes.get(person).worksFor?.alternateName, 'IBVI');
-    assert.ok(nodes.get(person).jobTitle);
+    assert.equal(nodes.get(person).worksFor?.name, 'MBRAS');
+    const role = lang === 'pt' ? 'Head de Marketing e Tecnologia' : 'Head of Marketing and Technology';
+    assert.equal(nodes.get(person).jobTitle, role);
+    if (!slug) {
+      assert.ok(description.includes(role));
+      assert.ok(doc.querySelector('main .sub').textContent.includes(role));
+    }
     if (slug.startsWith('projects/') && slug !== 'projects/') {
       assert.ok(doc.querySelector('main .sub a[href^="https://github.com/"]'));
     }
@@ -130,7 +135,7 @@ test('sitemap, unique metadata, structured references and ownership', () => {
   assert.equal(descriptions.size, pages.size);
   assert.deepEqual([...refs].filter(id => !types.has(id)), []);
   const robots = read('robots.txt').split('\n');
-  for (const file of ['sitemap.xml', 'universal-ai/sitemap.xml']) {
+  for (const file of ['sitemap.xml', 'universal-ai/sitemap.xml', 'sitemap-universal-ai.xml', 'sitemap.txt']) {
     assert.ok(robots.includes('Sitemap: '+base+file));
   }
   const verification = 'google5433a6695b6ff71e.html';
@@ -157,4 +162,10 @@ test('each homepage links directly to every article in its language', () => {
       }
     }
   }
+});
+
+test('Universal AI index points to the live source instead of a stale snapshot', () => {
+  const doc = new JSDOM(read('sitemap-universal-ai.xml'), {contentType:'application/xml'}).window.document;
+  assert.equal(doc.documentElement.namespaceURI, 'http://www.sitemaps.org/schemas/sitemap/0.9');
+  assert.equal(one(doc, 'sitemapindex > sitemap > loc').textContent, base + 'universal-ai/sitemap.xml');
 });

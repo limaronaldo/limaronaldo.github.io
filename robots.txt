@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Sitemap: https://limaronaldo.github.io/sitemap.xml
 Sitemap: https://limaronaldo.github.io/universal-ai/sitemap.xml
+Sitemap: https://limaronaldo.github.io/sitemap-universal-ai.xml
+Sitemap: https://limaronaldo.github.io/sitemap.txt
