@@ -83,11 +83,10 @@ def structured_data(meta, url, lang, slug):
     person = {
         "@type": "Person", **AUTHOR, "name": "Ronaldo Lima", "alternateName": "limaronaldo",
         "sameAs": [GITHUB, LINKEDIN], "url": BASE + lang + "/about/",
-        "jobTitle": "Head de Tecnologia" if lang == "pt" else "Head of Technology",
+        "jobTitle": "Head de Marketing e Tecnologia" if lang == "pt" else "Head of Marketing and Technology",
         "worksFor": {
-            "@type": "Organization", "@id": "https://www.ibvi.ai/#organization",
-            "name": "Instituto Brasileiro de Valores Imobiliários",
-            "alternateName": "IBVI", "url": "https://www.ibvi.ai/",
+            "@type": "Organization", "@id": "https://www.mbras.com.br/#organization",
+            "name": "MBRAS", "url": "https://www.mbras.com.br/",
         },
     }
     person.update(meta.get("profile", {}))
