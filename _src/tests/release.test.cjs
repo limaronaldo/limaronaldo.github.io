@@ -40,7 +40,7 @@ const page = (lang, extra = '') => `<!doctype html><html lang="${lang}"><head>`
   + `<body><a href="/pt/">pt</a><a href="/en/">en</a><a href="https://example.org/x">ext</a><a href="#top">top</a>${extra}</body></html>`;
 
 const EXPECTED_FILES = [
-  'assets/site.js', 'assets/style.css', 'en/index.html', 'google5433a6695b6ff71e.html',
+  'assets/site.js', 'assets/style.css', 'en/index.html', 'favicon.ico', 'google5433a6695b6ff71e.html',
   'index.html', 'pt/index.html', 'robots.txt', 'sitemap-universal-ai.xml', 'sitemap.txt', 'sitemap.xml',
 ];
 
@@ -51,6 +51,7 @@ function makeRepo() {
   write(root, 'en/index.html', page('en'));
   write(root, 'assets/site.js', 'console.log(1);');
   write(root, 'assets/style.css', 'body{}');
+  write(root, 'favicon.ico', 'icon');
   write(root, 'robots.txt', 'User-agent: *\n');
   write(root, 'google5433a6695b6ff71e.html', 'google-site-verification: google5433a6695b6ff71e.html');
   write(root, 'sitemap-universal-ai.xml', '<urlset><url><loc>https://example.org/universal-ai/</loc></url></urlset>');
@@ -110,6 +111,7 @@ describe('staging', () => {
     ['symlinked root file', (r) => { fs.rmSync(path.join(r, 'robots.txt')); fs.symlinkSync(path.join(r, 'sitemap.xml'), path.join(r, 'robots.txt')); }, /symbolic link not allowed: robots\.txt/],
     ['symlinked public directory', (r) => { fs.rmSync(path.join(r, 'en'), { recursive: true }); fs.symlinkSync(path.join(r, 'pt'), path.join(r, 'en')); }, /symbolic link not allowed: en/],
     ['missing robots.txt', (r) => fs.rmSync(path.join(r, 'robots.txt')), /missing required file: robots\.txt/],
+    ['missing favicon', (r) => fs.rmSync(path.join(r, 'favicon.ico')), /missing required file: favicon\.ico/],
     ['missing verification file', (r) => fs.rmSync(path.join(r, 'google5433a6695b6ff71e.html')), /missing required file: google5433a6695b6ff71e\.html/],
     ['missing assets directory', (r) => fs.rmSync(path.join(r, 'assets'), { recursive: true }), /missing required directory: assets\//],
     ['unexpected asset type', (r) => write(r, 'assets/build.py', 'x'), /extension not allowed/],
